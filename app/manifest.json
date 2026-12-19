@@ -1,0 +1,1 @@
+{"name": "Алан халкъ", "short_name": "Алан халкъ", "lang": "ru", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#091522", "theme_color": "#091522", "icons": [{"src": "logo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}, {"src": "logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}], "id": "./"}
