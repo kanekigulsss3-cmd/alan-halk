@@ -175,3 +175,6 @@ button:not(:disabled):active,.primary:active,.secondary:active{transform:scale(.
 #dialect-answer-detail:empty{display:none}
 #dialect-answer-detail{margin:0 0 16px}
 #dialect-answer-detail p{overflow-wrap:anywhere}
+
+/* v1.7.1: language and dialect are distinct settings */
+.dialect17 .study-language{max-width:420px;display:block;margin:8px 0 18px}.dialect17 .dialect-heading{margin-top:16px;font-size:1.04rem}.dialect17 label[for="study-language"]{display:block;color:var(--muted,#a9bdcf);font-size:.92rem}
