@@ -86,3 +86,51 @@ button:not(:disabled):active,.primary:active,.secondary:active{transform:scale(.
 @media(prefers-reduced-motion:reduce){.feedback.answer-ok,.feedback.answer-error{animation:none!important}}
 
 .feedback-form{display:grid;gap:12px;margin:18px 0}.feedback-form textarea{resize:vertical;min-height:110px;width:100%;font:inherit}.feedback-form select{width:100%}.feedback-form .actionline{margin:0}.news-card{border-left:3px solid #d5b36c}.news-card h3{margin-top:8px}.feedback-form label{font-weight:600}
+
+/* 1.4 — a calmer home screen, local learning characters and a clear practice path. */
+.hero14{display:flex;align-items:center;isolation:isolate;position:relative;overflow:hidden;min-height:320px}
+.hero14 .herotext{position:relative;z-index:2;max-width:70%}
+.hero-guide{position:absolute;bottom:-16px;right:5%;width:clamp(125px,25%,245px);height:auto;max-height:95%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 8px 14px #0007);pointer-events:none}
+.home-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 0}
+.metric{display:flex;flex-direction:column;justify-content:center;gap:7px;min-height:94px;padding:15px 18px}
+.metric>span{font-size:.875rem;color:var(--muted)}
+.metric strong,.review-count{color:var(--gold);font-size:clamp(1.35rem,4vw,2rem);line-height:1.04}
+.metric:hover,.guide-tile:hover{border-color:var(--gold)}
+.path14 .bar{margin-block:10px}
+.guide-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.guide-tile{padding:0;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.guide-picture{height:143px;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 70%,#d1a85d26,transparent 70%)}
+.guide-picture img{width:auto;height:145px;max-width:100%;object-fit:contain;object-position:top}
+.guide-tile>div:last-child{padding:12px 14px;border-top:1px solid var(--line)}
+.guide-tile h3{margin:0;color:var(--gold)}
+.guide-tile p{margin:3px 0 0;font-size:.875rem}
+.guide-banner{display:flex;gap:15px;align-items:center;margin-bottom:15px;overflow:hidden;padding:0 16px 0 12px;min-height:94px;border-color:#76613f}
+.guide-banner img{width:76px;height:94px;object-fit:contain;object-position:bottom;flex-shrink:0}
+.guide-banner strong{color:var(--gold)}.guide-banner p{margin:4px 0;font-size:.95rem}
+.streak14{margin-top:14px}
+.streak-title{display:flex;align-items:start;gap:12px;justify-content:space-between}
+.streak-title h3{margin:0}.streak-title p{margin:5px 0 0}
+.streak-number{color:var(--gold);font-weight:750;font-size:2rem;white-space:nowrap;line-height:1.1}
+.streak-number small{font-size:.9rem;font-weight:600}
+.week14{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:16px 0 10px}
+.day14{display:grid;gap:5px;text-align:center;padding:8px 2px;background:#0d2032;border:1px solid var(--line);border-radius:11px;color:var(--muted);font-size:.8rem}
+.day14 b{font-size:1.15rem;line-height:1}.day14.done{background:#d4af6019;border-color:#a38550;color:var(--gold)}
+.review-count{font-size:3rem;margin:10px 0}
+.review-overview .actionline{align-items:center}
+.guide-tile,.metric{transition:border-color .18s ease,transform .15s ease}
+.guide-tile:active,.metric:active{transform:translateY(1px)}
+@media(max-width:780px){
+ .hero14{min-height:250px}.hero14 .herotext{max-width:76%;padding:22px 18px}
+ .hero-guide{width:35%;right:0;bottom:-6px;max-height:82%}
+ .hero14 h1{font-size:clamp(28px,6.6vw,42px)}
+ .hero14 p{font-size:.9rem}
+ .home-metrics{gap:7px}.metric{padding:12px 9px;min-height:87px}.metric>span{font-size:.75rem}
+ .guide-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .guide-picture{height:132px}.guide-picture img{height:137px}
+ .guide-tile>div:last-child{padding:11px}
+ .week14{gap:4px}.day14{padding:7px 1px}
+}
+@media(max-width:360px){.hero14 .herotext{max-width:79%}.hero-guide{width:31%;right:-6px}.metric>span{font-size:.7rem}.metric strong{font-size:1.2rem}}
+@media(prefers-reduced-motion:reduce){.guide-tile,.metric{transition:none!important}}
+@media(max-width:780px){.hero14 .herotext{max-width:70%}.hero-guide{width:30%;right:2%}}
+@media(max-width:360px){.hero14 .herotext{max-width:72%;padding-left:14px;padding-right:8px}.hero-guide{width:29%;right:0}}
