@@ -166,3 +166,12 @@ button:not(:disabled):active,.primary:active,.secondary:active{transform:scale(.
 .trainer16-tag.learning{background:#3e3726;color:#f1d9a0}
 .trainer16-tag.solid{background:#234235;color:#b9e8ca}
 @media(max-width:370px){.trainer16-stats>div{padding:9px 5px}.trainer16-stats span{font-size:.68rem}.trainer16-row{gap:7px}.trainer16-meta{max-width:48%}}
+
+/* v1.7: dialect preference and locally reported variants */
+.dialect17 .filterrow{margin-top:12px;flex-wrap:wrap}
+.dialect17 details,.dialect17-answer{border-top:1px solid var(--border,#334b60);padding-top:12px;margin-top:12px}
+.dialect17 summary,.dialect17-answer summary{cursor:pointer;color:var(--gold,#e4bf79);line-height:1.55}
+.dialect17-list .wordrow{overflow-wrap:anywhere}
+#dialect-answer-detail:empty{display:none}
+#dialect-answer-detail{margin:0 0 16px}
+#dialect-answer-detail p{overflow-wrap:anywhere}
