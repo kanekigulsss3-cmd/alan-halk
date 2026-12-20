@@ -1,4 +1,4 @@
-const CACHE='alan-halk-v32';
+const CACHE='alan-halk-v33';
 const assets=['./','./index.html','./style.css','./app.js','./content.js','./logo.png','./logo-192.png','./mountains.webp','./manifest.json','./characters/azamat.webp','./characters/ismail.webp','./characters/fatima.webp','./characters/murat.webp'];
 const scope=new URL(self.registration.scope);
 const known=new Set(assets.map(a=>new URL(a,scope).href));

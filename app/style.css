@@ -178,3 +178,17 @@ button:not(:disabled):active,.primary:active,.secondary:active{transform:scale(.
 
 /* v1.7.1: language and dialect are distinct settings */
 .dialect17 .study-language{max-width:420px;display:block;margin:8px 0 18px}.dialect17 .dialect-heading{margin-top:16px;font-size:1.04rem}.dialect17 label[for="study-language"]{display:block;color:var(--muted,#a9bdcf);font-size:.92rem}
+
+/* International preferences and heritage entry point */
+.international-settings{margin-block:14px;display:grid;gap:12px}
+.international-settings h3,.international-settings p{margin:0}
+.international-settings .filterrow{display:flex;flex-wrap:wrap;gap:8px}
+.latin-toggle{display:flex;align-items:center;gap:12px;cursor:pointer;min-height:44px}
+.latin-toggle input{width:20px;height:20px;accent-color:#e4bd76}
+.latin-hint{display:block;color:#b9c9d6;font-size:.82rem;font-weight:400;line-height:1.6;overflow-wrap:anywhere}
+.roots-shortcut{display:flex;align-items:center;gap:16px;margin-block:16px;text-decoration:none}
+.roots-shortcut p,.roots-shortcut h3{margin:4px 0}
+.roots-hero{min-height:220px;margin-bottom:16px}
+.root-word{align-items:center}
+html[lang=tr] .bottom .navlink,html[lang=en] .bottom .navlink{font-size:.72rem;overflow-wrap:anywhere;min-width:0}
+html[lang=tr] .navlink,html[lang=en] .navlink{white-space:normal}

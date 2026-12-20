@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id);
-const APP_VERSION='1.7.1';
+const APP_VERSION='2.0.0';
 let storageAvailable=true;
-const defaultState={level:'Начинающий',xp:0,completed:[],lang:'ru',games:0,favorites:[],review:[],attempts:0,correctAnswers:0,totalAnswers:0,read:[],corrections:[],editorQueue:[],reviewedWords:[],textSize:'normal',lessonDrafts:{},dailyDays:[],studyDays:[],reviewSchedule:{},wordSets:[],activity:{},dailyGoal:5,wordStats:{},dialectPreference:'both'};
+const defaultState={level:'Начинающий',xp:0,completed:[],lang:'ru',games:0,favorites:[],review:[],attempts:0,correctAnswers:0,totalAnswers:0,read:[],corrections:[],editorQueue:[],reviewedWords:[],textSize:'normal',lessonDrafts:{},dailyDays:[],studyDays:[],reviewSchedule:{},wordSets:[],activity:{},dailyGoal:5,wordStats:{},dialectPreference:'both',studyLanguage:'krc',latinHints:false};
 let state;try{state={...defaultState,...JSON.parse(localStorage.getItem('alan-progress')||'{}')}}catch{storageAvailable=false;state={...defaultState}}
 function dayKey(date=new Date()){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-')}
 function dayNumber(key){const [y,m,d]=key.split('-').map(Number);return Math.floor(Date.UTC(y,m-1,d)/86400000)}
@@ -61,12 +61,12 @@ function practiceDialectVariants(){
 }
 function setDialectPreference(value){if(!DIALECT_MODES.includes(value))return;state.dialectPreference=value;save();render()}
 
-function formHTML(w){return preferredForms(forms(w)).map(x=>'<span class="dialect-form"><b>'+escape(x)+'</b>'+(dialectLabels[x]?'<small>'+escape(dialectLabels[x])+'</small>':'')+'</span>').join('')}
+function formHTML(w){return preferredForms(forms(w)).map(x=>'<span class="dialect-form"><b>'+escape(x)+'</b>' +latinHTML(x)+(dialectLabels[x]?'<small>'+escape(dialectLabels[x])+'</small>':'')+'</span>').join('')}
 
 for(const key of ['favorites','review','read','completed','corrections','editorQueue','reviewedWords'])if(!Array.isArray(state[key]))state[key]=[];
 for(const [key,max] of Object.entries({favorites:data.length,review:data.length,completed:lessons.length,reviewedWords:data.length}))state[key]=[...new Set(state[key].filter(i=>Number.isInteger(i)&&i>=0&&i<max))];
 for(const key of ['xp','games','attempts','correctAnswers','totalAnswers'])if(!Number.isSafeInteger(state[key])||state[key]<0||state[key]>1000000000)state[key]=0;
-state.correctAnswers=Math.min(state.correctAnswers,state.totalAnswers);if(!courseLevels.includes(state.level))state.level=defaultState.level;if(!['ru','kb'].includes(state.lang))state.lang='ru';if(!['normal','large'].includes(state.textSize))state.textSize='normal';
+state.correctAnswers=Math.min(state.correctAnswers,state.totalAnswers);if(!courseLevels.includes(state.level))state.level=defaultState.level;if(!['ru','kb','tr','en'].includes(state.lang))state.lang='ru';state.studyLanguage='krc';state.latinHints=state.latinHints===true;if(!['normal','large'].includes(state.textSize))state.textSize='normal';
 const alphabet=['А','Б','В','Г','Гъ','Д','Дж','Е','Ё','Ж','З','И','Й','К','Къ','Л','М','Н','Нг','О','П','Р','С','Т','У','Ф','Х','Ц','Ч','Ш','Щ','Ъ','Ы','Э','Ю','Я'];
 const sources='<details class="course-source"><summary>Источники и проверка курса</summary><p>Учебная структура и упражнения составлены специально для проекта. Лексика и правила требуют редакторской проверки носителем; варианты произношения пока не озвучены.</p><p><a class="source" href="https://bezengi.ru/ru/node/338" target="_blank" rel="noopener noreferrer">Карачаево-балкарский словарный материал</a></p><p><a class="source" href="https://cdn-1.aki.kg/st_bilimlib/5/92b23ba59d5fd6ec93d9eaf001fad6e7304ace29.pdf#page=120" target="_blank" rel="noopener noreferrer">Справочный материал об алфавите</a></p><p><a class="source" href="https://www.gramota.net/article/phil20160640/pdf" target="_blank" rel="noopener noreferrer">Е. А. и С. М. Лепшоковы — исследование местоимений</a></p><p><a class="source" href="https://minlang.iling-ran.ru/en/node/185" target="_blank" rel="noopener noreferrer">Институт языкознания РАН — описание языка</a></p><p><a class="source" href="https://www.kbigi.ru/?page_id=7919" target="_blank" rel="noopener noreferrer">Академический словарь (2024)</a></p><p><a class="source" href="https://karachai.ucoz.ru/publ/m/obshhie_1/znakomstvo/28-1-0-2042" target="_blank" rel="noopener noreferrer">А. К. Аппоев: разговорник, знакомство</a></p><p><a class="source" href="https://www.kbncran.ru/wp-content/uploads/2020/11/Makh-9.pdf#page=3" target="_blank" rel="noopener noreferrer">Карачаевские и балкарские регионализмы (2020)</a></p><p><a class="source" href="https://elbrusoid.org/upload/iblock/d1c/1le80bm3xjmi9srsqs5prtxkon04dc4o.pdf#page=49" target="_blank" rel="noopener noreferrer">Русско-карачаево-балкарский словарь: брат</a></p><p><a class="source" href="https://karachay.com/words/seksen/" target="_blank" rel="noopener noreferrer">Словарная форма числительного восемьдесят</a></p><p><a class="source" href="https://karachay.com/banks/clothing/" target="_blank" rel="noopener noreferrer">Справочная лексика: одежда</a> · <a class="source" href="https://karachay.com/banks/animals/" target="_blank" rel="noopener noreferrer">животные</a> · <a class="source" href="https://karachay.com/banks/family/" target="_blank" rel="noopener noreferrer">семья</a></p><p><a class="source" href="https://karachai.ucoz.ru/publ/m/obshhie_1/slova_i_vyrazhenija/28-1-0-2139" target="_blank" rel="noopener noreferrer">Справочный разговорник: слова и выражения</a></p><p><a class="source" href="https://karachay.com/banks/pronouns/" target="_blank" rel="noopener noreferrer">Справочник местоимений</a> · <a class="source" href="https://karachay.com/banks/directions/" target="_blank" rel="noopener noreferrer">ориентиры</a> · <a class="source" href="https://karachay.com/banks/time-words/" target="_blank" rel="noopener noreferrer">время</a> · <a class="source" href="https://karachay.com/banks/kitchen-tableware/" target="_blank" rel="noopener noreferrer">бытовая лексика</a></p><p><a class="source" href="https://kbsu.ru/wp-content/uploads/2024/03/23_alikaev_unatlokov.pdf#page=17" target="_blank" rel="noopener noreferrer">Кавказология (2024): сют баш</a></p><p><a class="source" href="https://www.kbigi.ru/fmedia/Вестник-233.pdf#page=73" target="_blank" rel="noopener noreferrer">Вестник ИГИ КБНЦ РАН: варианты слова сыр</a></p><p><a class="source" href="https://speak.tatar/ru/dict/rus-krc/maslo/" target="_blank" rel="noopener noreferrer">Словарь: масло</a> · <a class="source" href="https://www.mtss.ru/?page=kb-r-t" target="_blank" rel="noopener noreferrer">Словарь: рыба</a></p><p>Новые темы v0.7: <a class="source" href="https://karachay.com/banks/common-verbs/" target="_blank" rel="noopener noreferrer">глаголы</a> · <a class="source" href="https://karachay.com/banks/nature/" target="_blank" rel="noopener noreferrer">природа</a> · <a class="source" href="https://karachay.com/banks/plants/" target="_blank" rel="noopener noreferrer">растения</a> · <a class="source" href="https://karachay.com/banks/learning-science/" target="_blank" rel="noopener noreferrer">учёба</a> · <a class="source" href="https://karachay.com/banks/horse/" target="_blank" rel="noopener noreferrer">коневодство</a> · <a class="source" href="https://karachay.com/banks/village-market/" target="_blank" rel="noopener noreferrer">село и быт</a>. Учебные сочетания составлены для приложения; все новые записи требуют вычитки.</p><p>Грамматика: <a class="source" href="https://langworld-db.iling-ran.ru/ru/doculect/karachay_balkar" target="_blank" rel="noopener noreferrer">База «Языки мира», ИЯз РАН</a> · <a class="source" href="https://elbrusoid.org/upload/iblock/796/796f38b87b90f0b630c06bc1c49aea4e.pdf" target="_blank" rel="noopener noreferrer">Спряжение глагола в карачаево-балкарском языке</a>. Дополнительная лексика: <a class="source" href="https://www.mtss.ru/?page=kb-r-t" target="_blank" rel="noopener noreferrer">русско-карачаево-балкарско-татарский словарь</a>.</p><p>v0.9: <a class="source" href="https://www.kbigi.ru/fmedia/Вестник-237-2.pdf#page=72" target="_blank" rel="noopener noreferrer">Вестник КБИГИ: термины родства</a> · <a class="source" href="https://karachay.com/banks/place-postpositions/" target="_blank" rel="noopener noreferrer">послелоги</a> · <a class="source" href="https://karachay.com/banks/herding/" target="_blank" rel="noopener noreferrer">скотоводство</a> · <a class="source" href="https://museumkchr.ru/news/639-ornamentalnoe-iskusstvo-gorskih-narodov.html" target="_blank" rel="noopener noreferrer">музейный материал о кийизах</a>. Учебные формы по-прежнему нуждаются в проверке.</p><p>v0.10: <a class="source" href="https://minlang.iling-ran.ru/en/node/425" target="_blank" rel="noopener noreferrer">ИЯз РАН: грамматика</a> · <a class="source" href="https://karachay.com/banks/food/" target="_blank" rel="noopener noreferrer">еда</a> · <a class="source" href="https://karachay.com/banks/birds/" target="_blank" rel="noopener noreferrer">птицы</a> · <a class="source" href="https://karachay.com/banks/colors/" target="_blank" rel="noopener noreferrer">цвета</a> · <a class="source" href="https://cdn-1.aki.kg/st_bilimlib/5/92b23ba59d5fd6ec93d9eaf001fad6e7304ace29.pdf#page=183" target="_blank" rel="noopener noreferrer">словарный справочник</a>. Сочетания составлены для курса.</p><p>Разные значения одного написания: <a class="source" href="https://dergipark.org.tr/tr/download/article-file/288346#page=4" target="_blank" rel="noopener noreferrer">Т. С. Гелястанова, исследование лексики (кёк)</a> · <a class="source" href="https://ural-altai.at.ispras.ru/userfiles/files/magazine/ua2017_26.pdf#page=180" target="_blank" rel="noopener noreferrer">исследование лексики (къара)</a>. Остальные совпадения требуют вычитки.</p></details>';
 const articles=historyExtended,culture=cultureExtended,epic=epicExtended;
@@ -82,14 +82,14 @@ function heading(title,sub){return '<h1 class="page-title">'+title+'</h1><p clas
 function tile(id,icon,title,desc){return '<a class="card tile" href="#'+id+'"><span class="symbol" aria-hidden="true">'+icon+'</span><div><h3>'+title+'</h3>'+(desc?'<p>'+desc+'</p>':'')+'</div></a>'}
 const note='<div class="note">Черновик для проверки носителем языка. Переводы и диалектные различия ещё уточняются.</div>';
 const mobileRoutes=['home','language','dictionary','translator'];
-function render(){applyTextSize();const view=$('view');if(!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)view.animate?.([{opacity:0.65,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:210,easing:'cubic-bezier(.22,.65,.3,1)'});const r=route();$('nav').innerHTML=navHtml(nav);$('bottom').innerHTML=navHtml(nav.filter(n=>mobileRoutes.includes(n[0])),true)+ '<a class="navlink '+(!mobileRoutes.includes(r)?'active':'')+'" '+(r==='more'?'aria-current="page"':'')+' href="#more"><span class="navicon" aria-hidden="true">☰</span><span>Ещё</span></a>';$('crumb').textContent=r==='more'?'Все разделы':label(nav.find(n=>n[0]===r)||nav[0]);$('lang').textContent=state.lang==='kb'?'КБ':'RU';refreshProgressUI();window.scrollTo(0,0);if(r==='home')home();else if(r==='language')language();else if(r==='plan')planView();else if(r==='sets')setsView();else if(r==='trainer')trainerView();else if(r==='practice15')practice15View();else if(r==='dictionary')dictionary();else if(r==='translator')translator();else if(r==='history')history();else if(r==='culture')collection('Культура','Традиции и культурное наследие',culture);else if(r==='epic')collection('Эпос','Нартские сказания и народная память',epic);else if(r==='phrases')phrases();else if(r==='heroes')heroes();else if(r==='more')more();else if(r==='games')games();else if(r==='daily')dailyView();else if(r==='review')smartReviewView();else if(r==='progress')progress();else if(r==='install')installView();else if(r==='news')newsView();else if(r==='about')aboutView();else home()}
+function render(){applyTextSize();const view=$('view');if(!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)view.animate?.([{opacity:0.65,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:210,easing:'cubic-bezier(.22,.65,.3,1)'});const r=route();$('nav').innerHTML=navHtml(nav);$('bottom').innerHTML=navHtml(nav.filter(n=>mobileRoutes.includes(n[0])),true)+ '<a class="navlink '+(!mobileRoutes.includes(r)?'active':'')+'" '+(r==='more'?'aria-current="page"':'')+' href="#more"><span class="navicon" aria-hidden="true">☰</span><span>Ещё</span></a>';$('crumb').textContent=r==='more'?'Все разделы':label(nav.find(n=>n[0]===r)||nav[0]);$('lang').textContent=UI_CODES[state.lang]||'RU';refreshProgressUI();window.scrollTo(0,0);if(r==='home')home();else if(r==='language')language();else if(r==='plan')planView();else if(r==='sets')setsView();else if(r==='trainer')trainerView();else if(r==='practice15')practice15View();else if(r==='dictionary')dictionary();else if(r==='translator')translator();else if(r==='history')historyView();else if(r==='culture')collection('Культура','Традиции и культурное наследие',culture);else if(r==='epic')collection('Эпос','Нартские сказания и народная память',epic);else if(r==='phrases')phrases();else if(r==='heroes')heroes();else if(r==='more')more();else if(r==='games')games();else if(r==='daily')dailyView();else if(r==='review')smartReviewView();else if(r==='progress')progress();else if(r==='install')installView();else if(r==='news')newsView();else if(r==='about')aboutView();else if(r==='roots')rootsView();else home()}
 function home(){
  const done=state.completed.length,next=nextLessonIndex(),due=dueWords().length,st=streakStats();
  $('view').innerHTML='<section class="hero hero14"><div class="herotext"><h1>'+t('Открой свои<br>корни','Кеси тамырларынгы<br>бил')+'</h1><p>Карачаево-балкарский язык, история и культура.</p><button class="primary" onclick="continueCourse()">'+(recentDraftId()!==null?'Продолжить урок':done?'Продолжить обучение':t('Начать обучение','Окъуп башла'))+'</button></div><img class="hero-guide" src="characters/azamat.webp" alt="Азамат" width="300" height="420" fetchpriority="high"></section>'+
  '<div class="home-metrics"><a class="card metric" href="#progress"><span>Серия занятий</span><strong>'+st.current+' дн.</strong></a><a class="card metric" href="#review"><span>К повторению</span><strong>'+due+'</strong></a><a class="card metric" href="#progress"><span>Пройдено уроков</span><strong>'+done+' / '+lessons.length+'</strong></a></div>'+
  '<div class="sectionhead"><h2>Продолжить обучение</h2><a class="sub" href="#language">Все уроки</a></div><div class="card progresscard path14"><div><b>'+escape(next<0?'Все уроки пройдены':lessons[next].title)+'</b><p class="sub">'+(next<0?'Курс завершён':draftFor(next)?draftLabel(next):escape(courseLevels[lessons[next].level]))+'</p><div class="bar" role="progressbar" aria-label="Пройденные уроки" aria-valuenow="'+done+'" aria-valuemax="'+lessons.length+'" aria-valuemin="0"><span style="width:'+Math.min(100,done/lessons.length*100)+'%"></span></div></div><button class="primary" onclick="continueCourse()">Продолжить</button></div>'+
  '<form class="card home-search" id="home-search-form"><label for="home-query">Найти слово или перевод</label><div class="searchline"><input class="search" id="home-query" type="search" placeholder="тау или гора" maxlength="160" required><button class="primary" type="submit">Найти</button></div></form><div class="quick-actions"><a class="secondary" href="#translator">Переводчик</a><button class="secondary" onclick="openFavorites()">Избранное ('+state.favorites.length+')</button><a class="secondary" href="#review">Повторение ('+due+')</a></div>'+
- planSummary()+trainerHomeHTML()+dailyHomeHTML()+streakHTML()+'<div class="sectionhead"><h2>Учись с героями</h2></div><div class="guide-grid">'+guideTile('azamat','Азамат','Уроки языка','language')+guideTile('ismail','Исмаил','История и наследие','history')+guideTile('fatima','Фатима','Повторение слов','review')+guideTile('murat','Мурат','Мини-игры','games')+'</div>'+
+ rootShortcut()+planSummary()+trainerHomeHTML()+dailyHomeHTML()+streakHTML()+'<div class="sectionhead"><h2>Учись с героями</h2></div><div class="guide-grid">'+guideTile('azamat','Азамат','Уроки языка','language')+guideTile('ismail','Исмаил','История и наследие','history')+guideTile('fatima','Фатима','Повторение слов','review')+guideTile('murat','Мурат','Мини-игры','games')+'</div>'+
  '<div class="sectionhead"><h2>'+t('Открой для себя','Кеси бил')+'</h2></div><div class="grid home-grid">'+tile('language','А','Язык','Уроки и грамматика')+tile('dictionary','▤','Словарь','Слова и выражения')+tile('games','▦','Мини-игры','Повторение слов')+tile('history','◷','История','Статьи и источники')+tile('culture','◇','Культура','Традиции и наследие')+tile('epic','✧','Эпос','Нартские сказания')+tile('heroes','✷','Герои народа','Личности и наследие')+tile('phrases','◌','Разговорник','Диалоги и практика')+'</div><a class="secondary install-link" href="#install">Установить на телефон</a>';
  $('home-search-form').onsubmit=e=>{e.preventDefault();openDictionarySearch($('home-query').value)}
 }
@@ -137,7 +137,7 @@ function achievementHTML(){
 function openDictionarySearch(q){dictionaryQuery=String(q).trim();dictionaryFilter='Все';dictionaryPage=0;if(route()==='dictionary')dictionary();else location.hash='dictionary'}
 function openFavorites(){dictionaryQuery='';dictionaryFilter='Избранное';dictionaryPage=0;if(route()==='dictionary')dictionary();else location.hash='dictionary'}
 let lessonQuery='',lessonStatus='Все',lessonPage=0;const LESSON_PAGE_SIZE=15;const lessonSearchIndex=lessons.map(l=>russianKey(l.title+' '+l.desc));
-function language(){let idx=Math.max(0,courseLevels.indexOf(state.level));let list=lessons.map((l,i)=>({...l,i})).filter(l=>l.level===idx),done=list.filter(l=>state.completed.includes(l.i)).length;$('view').innerHTML=heading('Изучение языка','Выбери уровень и учись в своём темпе.')+dialectSettings()+note+'<div class="levels">'+courseLevels.map((x,i)=>'<button class="level '+(idx===i?'active':'')+'" onclick="level(courseLevels['+i+'])">'+x+'</button>').join('')+'</div><div class="card course-progress"><div><h3>'+courseLevels[idx]+'</h3><p>'+done+' из '+list.length+' уроков пройдено</p></div><div class="bar"><span style="width:'+done/list.length*100+'%"></span></div></div><div class="quick-actions"><button class="secondary" onclick="alphabetView()">Алфавит</button><button class="secondary" onclick="grammarView()">Грамматика</button><button class="secondary" onclick="continueCourse()">'+(recentDraftId()!==null?'Продолжить урок':'Следующий урок')+'</button></div><div class="sectionhead"><h2>Уроки</h2></div><input class="search" id="lesson-search" aria-label="Поиск уроков" placeholder="Найди тему урока" value="'+escape(lessonQuery)+'"><div class="filterrow">'+['Все','Не пройдены','Пройдены','Начатые'].map((x,i)=>'<button class="level '+(lessonStatus===x?'active':'')+'" onclick="filterLessons('+i+')">'+x+'</button>').join('')+'</div><p class="sub" id="lesson-count"></p><div class="list" id="lesson-results"></div>'+sources;$('lesson-search').addEventListener('input',()=>{lessonQuery=$('lesson-search').value;lessonPage=0;lessonResults()});lessonResults()}
+function language(){let idx=Math.max(0,courseLevels.indexOf(state.level));let list=lessons.map((l,i)=>({...l,i})).filter(l=>l.level===idx),done=list.filter(l=>state.completed.includes(l.i)).length;$('view').innerHTML=heading('Изучение языка','Выбери уровень и учись в своём темпе.')+interfaceSettings()+dialectSettings()+note+'<div class="levels">'+courseLevels.map((x,i)=>'<button class="level '+(idx===i?'active':'')+'" onclick="level(courseLevels['+i+'])">'+x+'</button>').join('')+'</div><div class="card course-progress"><div><h3>'+courseLevels[idx]+'</h3><p>'+done+' из '+list.length+' уроков пройдено</p></div><div class="bar"><span style="width:'+done/list.length*100+'%"></span></div></div><div class="quick-actions"><button class="secondary" onclick="alphabetView()">Алфавит</button><button class="secondary" onclick="grammarView()">Грамматика</button><button class="secondary" onclick="continueCourse()">'+(recentDraftId()!==null?'Продолжить урок':'Следующий урок')+'</button></div><div class="sectionhead"><h2>Уроки</h2></div><input class="search" id="lesson-search" aria-label="Поиск уроков" placeholder="Найди тему урока" value="'+escape(lessonQuery)+'"><div class="filterrow">'+['Все','Не пройдены','Пройдены','Начатые'].map((x,i)=>'<button class="level '+(lessonStatus===x?'active':'')+'" onclick="filterLessons('+i+')">'+x+'</button>').join('')+'</div><p class="sub" id="lesson-count"></p><div class="list" id="lesson-results"></div>'+sources;$('lesson-search').addEventListener('input',()=>{lessonQuery=$('lesson-search').value;lessonPage=0;lessonResults()});lessonResults()}
 function filterLessons(i){lessonStatus=['Все','Не пройдены','Пройдены','Начатые'][i];lessonPage=0;language()}
 function lessonResults(){let idx=Math.max(0,courseLevels.indexOf(state.level)),q=normalAnswer(lessonQuery);let list=lessons.map((l,i)=>({...l,i})).filter(l=>l.level===idx&&(lessonStatus==='Все'||(lessonStatus==='Начатые'?!!draftFor(l.i):(lessonStatus==='Пройдены')===state.completed.includes(l.i)))&&q.split(' ').every(t=>lessonSearchIndex[l.i].includes(russianKey(t))));let pages=Math.max(1,Math.ceil(list.length/LESSON_PAGE_SIZE));lessonPage=Math.max(0,Math.min(lessonPage,pages-1));$('lesson-count').textContent='Найдено: '+list.length;$('lesson-results').innerHTML=list.length?list.slice(lessonPage*LESSON_PAGE_SIZE,(lessonPage+1)*LESSON_PAGE_SIZE).map(l=>'<div class="card lesson"><div class="number">'+(state.completed.includes(l.i)?'✓':'А')+'</div><div class="details"><h3>'+escape(l.title)+'</h3><p>'+escape(l.desc)+' · '+l.words.length+' слов и форм'+(draftFor(l.i)?' · '+draftLabel(l.i):'')+'</p></div><button class="primary" onclick="previewLesson('+l.i+')">'+(draftFor(l.i)?'Продолжить':state.completed.includes(l.i)?'Повторить':'Начать')+'</button></div>').join('')+(pages>1?pager('turnLesson',lessonPage,pages):''):'<div class="card"><p>Уроков по этим условиям нет.</p><button class="secondary" onclick="clearLessonFilters()">Сбросить фильтры</button></div>'}
 function pager(fn,page,total){return '<div class="page-controls"><button class="secondary" onclick="'+fn+'(-1)" '+(page===0?'disabled':'')+'>Назад</button><span>Страница '+(page+1)+' из '+total+'</span><button class="secondary" onclick="'+fn+'(1)" '+(page+1>=total?'disabled':'')+'>Дальше</button></div>'}
@@ -165,8 +165,451 @@ function turnReview(delta){readingPos+=delta;wordReviewView()}
 function markReviewed(i,checked){if(!data[i])return;let exists=state.reviewedWords.includes(i);if(checked&&!exists)state.reviewedWords.push(i);if(!checked)state.reviewedWords=state.reviewedWords.filter(n=>n!==i);if(checked&&readingScope!=='remaining')readingPos++;save();wordReviewView()}
 function exportReviewReport(){let report={version:APP_VERSION,reviewed:state.reviewedWords.filter(i=>data[i]).map(i=>({index:i,word:data[i][0],translation:data[i][1]})),corrections:state.corrections};const b=new Blob([JSON.stringify(report,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='alan-halk-review.json';a.click();URL.revokeObjectURL(a.href)}
 
+// International interface. Content identifiers, grading and Russian source data are unchanged.
+const UI_LANGS=['ru','tr','en','kb'];
+const UI_CODES={ru:'RU',tr:'TR',en:'EN',kb:'КБ'};
+const UI_NAMES={ru:'Русский',tr:'Türkçe',en:'English',kb:'Къарачай-малкъар (бета)'};
+function ui(ru,tr,en){return state.lang==='tr'?tr:state.lang==='en'?en:ru}
+const UI_STRINGS=Object.fromEntries(`
+Главная|Ana sayfa|Home
+Язык|Dil|Language
+Словарь|Sözlük|Dictionary
+Переводчик|Çeviri|Translator
+Перевод|Çeviri|Translate
+История|Tarih|History
+Культура|Kültür|Culture
+Эпос|Destanlar|Epics
+Игры|Oyunlar|Games
+Мини-игры|Mini oyunlar|Mini-games
+Практика дня|Günün alıştırması|Daily practice
+Повторение|Tekrar|Review
+Разговорник|Konuşma kılavuzu|Phrasebook
+Герои народа|Önemli şahsiyetler|Notable figures
+Прогресс|İlerleme|Progress
+Мой прогресс|İlerlemem|My progress
+Установка|Kurulum|Install
+Связь и новости|Haberler ve geri bildirim|News and feedback
+О приложении|Uygulama hakkında|About the app
+Тренажёр слов|Kelime alıştırmaları|Word trainer
+Все разделы|Tüm bölümler|All sections
+Ещё|Diğer|More
+Мои корни|Köklerim|My roots
+Язык · наследие · культура|Dil · miras · kültür|Language · heritage · culture
+К содержанию|İçeriğe geç|Skip to content
+Версия 2.0.0 · бета|Sürüm 2.0.0 · beta|Version 2.0.0 · beta
+Без регистрации · локальный прогресс|Kayıt yok · yerel ilerleme|No account · local progress
+О проекте и конфиденциальности|Proje ve gizlilik|Project and privacy
+Основное меню|Ana menü|Main menu
+Быстрая навигация|Hızlı gezinme|Quick navigation
+Переключить язык интерфейса|Arayüz dilini seç|Choose interface language
+Закрыть|Kapat|Close
+Открой свои|Köklerini|Discover your
+корни|keşfet|roots
+Карачаево-балкарский язык, история и культура.|Karaçay-Malkar dili, tarihi ve kültürü.|Karachay-Balkar language, history and culture.
+Начать обучение|Öğrenmeye başla|Start learning
+Продолжить обучение|Öğrenmeye devam et|Continue learning
+Продолжить урок|Derse devam et|Resume lesson
+Серия занятий|Çalışma serisi|Study streak
+К повторению|Tekrar edilecek|Due for review
+Пройдено уроков|Tamamlanan dersler|Lessons completed
+Все уроки|Tüm dersler|All lessons
+Все уроки пройдены|Tüm dersler tamamlandı|All lessons completed
+Курс завершён|Kurs tamamlandı|Course completed
+Продолжить|Devam et|Continue
+Найти слово или перевод|Kelime veya çeviri bul|Find a word or translation
+тау или гора|tau veya тау|tau or тау
+Найти|Bul|Find
+Избранное|Favoriler|Favorites
+Учись с героями|Kahramanlarla öğren|Learn with characters
+Азамат|Azamat|Azamat
+Исмаил|İsmail|Ismail
+Фатима|Fatima|Fatima
+Мурат|Murat|Murat
+Уроки языка|Dil dersleri|Language lessons
+История и наследие|Tarih ve miras|History and heritage
+Повторение слов|Kelime tekrarı|Vocabulary review
+Открой для себя|Keşfet|Discover
+Уроки и грамматика|Dersler ve dil bilgisi|Lessons and grammar
+Слова и выражения|Kelimeler ve ifadeler|Words and phrases
+Статьи и источники|Makaleler ve kaynaklar|Articles and sources
+Традиции и наследие|Gelenekler ve miras|Traditions and heritage
+Нартские сказания|Nart destanları|Nart sagas
+Личности и наследие|Şahsiyetler ve miras|People and heritage
+Диалоги и практика|Diyaloglar ve alıştırma|Dialogues and practice
+Установить на телефон|Telefona yükle|Install on phone
+Изучение языка|Dil öğrenimi|Language learning
+Выбери уровень и учись в своём темпе.|Seviyeni seç ve kendi hızında öğren.|Choose a level and learn at your own pace.
+Язык обучения|Öğrenilecek dil|Learning language
+Выбор языка|Dil seçimi|Choose language
+Карачаево-балкарский|Karaçay-Malkar Türkçesi|Karachay-Balkar
+Предпочтительный диалект|Tercih edilen lehçe|Preferred dialect
+Оба диалекта|Her iki lehçe|Both dialects
+Карачаевский|Karaçay|Karachay
+Балкарский|Malkar|Balkar
+Оба варианта|Her iki biçim|Both variants
+Не указано|Belirtilmedi|Not specified
+Выбор диалекта влияет на порядок известных форм. В упражнениях принимаются правильные ответы обоих диалектов, если они есть в словаре. Диалектные данные ещё уточняются.|Lehçe tercihi bilinen biçimlerin sırasını değiştirir. Sözlükteki her iki lehçenin doğru cevapları kabul edilir. Lehçe verileri inceleniyor.|The dialect preference changes the order of known forms. Correct answers from both dialects are accepted when listed in the dictionary. Dialect data is still under review.
+Потренировать варианты|Lehçeleri çalış|Practice variants
+Известные диалектные и словарные варианты|Bilinen lehçe ve sözlük biçimleri|Known dialect and dictionary variants
+Начинающий|Başlangıç|Beginner
+Средний|Orta|Intermediate
+Продвинутый|İleri|Advanced
+Алфавит|Alfabe|Alphabet
+Грамматика|Dil bilgisi|Grammar
+Следующий урок|Sonraki ders|Next lesson
+Уроки|Dersler|Lessons
+Найди тему урока|Ders konusu ara|Find a lesson topic
+Поиск уроков|Ders ara|Search lessons
+Все|Tümü|All
+Не пройдены|Tamamlanmadı|Incomplete
+Пройдены|Tamamlandı|Completed
+Начатые|Başlananlar|Started
+Начать|Başla|Start
+Повторить|Tekrarla|Review
+Назад|Geri|Back
+Дальше|İleri|Next
+К курсу|Kursa dön|Back to course
+Изучить|Öğren|Study
+Проверить|Kontrol et|Check
+Выбери букву|Bir harf seç|Choose a letter
+Нажми на букву, чтобы посмотреть пример.|Örnek görmek için bir harfe dokun.|Select a letter to see an example.
+Первые слова|İlk kelimeler|First words
+Горы и природа|Dağlar ve doğa|Mountains and nature
+Семья и повседневность|Aile ve günlük yaşam|Family and everyday life
+В доме|Evde|At home
+Животные|Hayvanlar|Animals
+Части тела|Vücut bölümleri|Body parts
+Счёт|Sayılar|Counting
+Время и путь|Zaman ve yol|Time and directions
+Цвета и признаки|Renkler ve özellikler|Colors and features
+Личные местоимения|Kişi zamirleri|Personal pronouns
+Множественное число|Çoğul|Plural
+Куда? Где?|Nereye? Nerede?|Where to? Where?
+Черновик для проверки носителем языка. Переводы и диалектные различия ещё уточняются.|Ana dil konuşurları tarafından incelenecek taslak. Çeviriler ve lehçe farklılıkları henüz doğrulanıyor.|Draft for native-speaker review. Translations and dialect differences are still being checked.
+Переводы и региональные варианты ещё проверяются.|Çeviriler ve bölgesel biçimler inceleniyor.|Translations and regional forms are still being reviewed.
+Поиск слов|Kelime ara|Search words
+Очистить|Temizle|Clear
+Тема|Konu|Topic
+Все темы|Tüm konular|All topics
+Карточки слов|Kelime kartları|Flashcards
+Учить избранное|Favorileri öğren|Study favorites
+Мои подборки|Listelerim|My word sets
+Новые записи|Yeni kayıtlar|New entries
+Проверка словаря и замечания|Sözlük inceleme ve notlar|Dictionary review and feedback
+Источники и проверка курса|Kaynaklar ve kurs incelemesi|Sources and course review
+Вычитка словаря|Sözlük incelemesi|Review dictionary
+Мои замечания|Notlarım|My feedback
+Добавить в избранное|Favorilere ekle|Add to favorites
+Удалить из избранного|Favorilerden çıkar|Remove from favorites
+Добавить в подборку|Listeye ekle|Add to word set
+Предложить исправление|Düzeltme öner|Suggest a correction
+Все слова|Tüm kelimeler|All words
+Сбросить фильтры|Filtreleri sıfırla|Reset filters
+Возможно, ты искал:|Aradığın şu olabilir:|Did you mean:
+Общение|İletişim|Communication
+Природа|Doğa|Nature
+Люди|İnsanlar|People
+Еда|Yiyecek|Food
+Дом|Ev|Home
+Числа|Sayılar|Numbers
+Время|Zaman|Time
+Признаки|Özellikler|Features
+Направление перевода|Çeviri yönü|Translation direction
+Карачаево-балкарский → Русский|Karaçay-Malkar → Rusça|Karachay-Balkar → Russian
+Русский → Карачаево-балкарский|Rusça → Karaçay-Malkar|Russian → Karachay-Balkar
+Поменять направление|Yönü değiştir|Switch direction
+Текст для перевода|Çevrilecek metin|Text to translate
+Например: сау бол|Örneğin: сау бол|For example: сау бол
+Перевести|Çevir|Translate
+Словарный перевод|Sözlük çevirisi|Dictionary translation
+Разбор по словарю|Sözlük çözümlemesi|Dictionary breakdown
+Нет в словаре|Sözlükte yok|Not in dictionary
+Точного совпадения пока нет.|Tam eşleşme bulunamadı.|No exact match yet.
+Возможно, имелось в виду|Şu kastedilmiş olabilir|Did you mean
+Открыть справочный словарь|Başvuru sözlüğünü aç|Open reference dictionary
+Выбери перевод на русском|Rusça çeviriyi seç|Choose the Russian translation
+Выбери перевод на карачаево-балкарском|Karaçay-Malkar çevirisini seç|Choose the Karachay-Balkar translation
+Напиши перевод на карачаево-балкарском|Karaçay-Malkar çevirisini yaz|Type the Karachay-Balkar translation
+Выбери правильный ответ|Doğru cevabı seç|Choose the correct answer
+Подойдут оба известных варианта языка.|Bilinen her iki biçim de kabul edilir.|Both known variants are accepted.
+Твой перевод|Çevirin|Your translation
+Напиши ответ|Cevabı yaz|Type your answer
+Буквы и сочетания|Harfler ve birleşimler|Letters and combinations
+Предложить вариант ответа|Başka cevap öner|Suggest an answer variant
+Твой вариант|Senin önerin|Your variant
+Вариант языка|Dil biçimi|Language variant
+Сохранить замечание|Notu kaydet|Save feedback
+Выйти и сохранить|Çık ve kaydet|Save and exit
+Выйти|Çık|Exit
+Правильно!|Doğru!|Correct!
+Результат|Sonuç|Result
+Разбор ошибок|Hata incelemesi|Review mistakes
+Повторить урок|Dersi tekrarla|Repeat lesson
+К играм|Oyunlara dön|Back to games
+К грамматике|Dil bilgisine dön|Back to grammar
+К тренажёру|Alıştırmalara dön|Back to trainer
+Ещё тренировка|Bir alıştırma daha|More practice
+Тренировка по ошибкам|Hataları çalış|Practice mistakes
+Найди пару|Eşini bul|Find a pair
+Новая игра|Yeni oyun|New game
+Выбери слово слева, затем его перевод справа.|Soldaki kelimeyi, sonra sağdaki çevirisini seç.|Choose a word on the left, then its translation on the right.
+Набор слов|Kelime grubu|Word set
+Карачаево-балкарский → русский|Karaçay-Malkar → Rusça|Karachay-Balkar → Russian
+Русский → карачаево-балкарский|Rusça → Karaçay-Malkar|Russian → Karachay-Balkar
+Показать ответ|Cevabı göster|Show answer
+Знаю|Biliyorum|I know it
+Не знаю|Bilmiyorum|I don't know
+Словарный тренажёр|Kelime alıştırmaları|Vocabulary trainer
+Практикуй слова по темам и уделяй внимание ошибкам.|Kelimeleri konularına göre çalış ve hatalara odaklan.|Practice words by topic and focus on mistakes.
+Размер занятия|Alıştırma uzunluğu|Session length
+Список слов|Kelime listesi|Word list
+Учить|Öğren|Study
+Нет статистики|İstatistik yok|No statistics
+Новые|Yeni|New
+Изученные|Öğrenilen|Learned
+Ошибки|Hatalar|Mistakes
+Достижения|Başarılar|Achievements
+Опыт|Deneyim|Experience
+Точность новых заданий|Yeni alıştırma doğruluğu|New exercise accuracy
+Статьи прочитаны|Okunan makaleler|Articles read
+Дней практики|Alıştırma günleri|Practice days
+Прогресс по уровням|Seviyelere göre ilerleme|Progress by level
+Повторение и настройки|Tekrar ve ayarlar|Review and settings
+Повторить ошибки|Hataları tekrarla|Review mistakes
+Скачать прогресс|İlerlemeyi indir|Download progress
+Восстановить из копии|Yedekten geri yükle|Restore backup
+Установка на телефон|Telefona yükleme|Install on phone
+Сбросить|Sıfırla|Reset
+Размер текста|Yazı boyutu|Text size
+Обычный|Normal|Normal
+Крупный|Büyük|Large
+Результаты сохраняются только на этом устройстве.|Sonuçlar yalnızca bu cihazda saklanır.|Results are stored on this device only.
+Объединить прогресс|İlerlemeyi birleştir|Merge progress
+Восстановление прогресса|İlerlemeyi geri yükle|Restore progress
+Официальный сайт|Resmî site|Official website
+Данные и конфиденциальность|Veriler ve gizlilik|Data and privacy
+Язык, история и культура|Dil, tarih ve kültür|Language, history and culture
+Обновить|Güncelle|Update
+Обратная связь|Geri bildirim|Feedback
+Предложение|Öneri|Suggestion
+Ошибка в приложении|Uygulama hatası|App error
+Замечание к материалам|İçerik hakkında not|Content feedback
+Скачать отзыв|Geri bildirimi indir|Download feedback
+Сообщение (до 1000 символов)|Mesaj (en fazla 1000 karakter)|Message (up to 1000 characters)
+Предложить исправление слова|Kelime düzeltmesi öner|Suggest a word correction
+Официальный Telegram-канал|Resmî Telegram kanalı|Official Telegram channel
+Новости, обновления, реклама и сотрудничество|Haberler, güncellemeler, reklam ve iş birliği|News, updates, advertising and cooperation
+Официальный сайт|Resmî web sitesi|Official site
+Резервная копия прогресса|İlerleme yedeği|Progress backup
+Установка приложения|Uygulamayı yükle|Install the app
+Установить приложение|Uygulamayı yükle|Install app
+В браузере|Tarayıcıda|In browser
+Язык интерфейса|Arayüz dili|Interface language
+Латинская подсказка|Latin harfli ipucu|Latin-script hint
+Показывать латинскую подсказку|Latin harfli ipucunu göster|Show Latin-script hint
+Теория|Kuram|Theory
+Начать заново|Baştan başla|Restart
+Продолжить упражнение|Alıştırmaya devam et|Resume exercise
+Вспомнил|Hatırladım|Remembered
+Не вспомнил|Hatırlamadım|Didn't remember
+Закончить занятие|Oturumu bitir|End session
+Карточки завершены|Kartlar tamamlandı|Flashcards completed
+Повторение завершено|Tekrar tamamlandı|Review completed
+Новый набор|Yeni grup|New set
+Вспомни перевод, прежде чем открыть ответ.|Cevabı açmadan önce çeviriyi hatırla.|Recall the translation before revealing the answer.
+Можно добавить значок на главный экран без магазина приложений.|Uygulama mağazası olmadan ana ekrana simge ekleyebilirsin.|Add an icon to your home screen without an app store.
+Приложение открыто в отдельном окне.|Uygulama ayrı bir pencerede açık.|The app is open in a standalone window.
+Открой ссылку приложения в браузере.|Uygulama bağlantısını tarayıcıda aç.|Open the app link in your browser.
+Открой меню Chrome (три точки).|Chrome menüsünü aç (üç nokta).|Open the Chrome menu (three dots).
+Выбери «Добавить на главный экран» или «Установить приложение», если доступно.|Varsa Ana ekrana ekle veya Uygulamayı yükle seçeneğini seç.|Choose Add to Home Screen or Install app, if available.
+Открой ссылку приложения в Safari.|Uygulama bağlantısını Safari’de aç.|Open the app link in Safari.
+Нажми «Поделиться» и «На экран Домой».|Paylaş ve Ana Ekrana Ekle’ye dokun.|Tap Share and Add to Home Screen.
+Если доступно, включи «Открыть как веб-приложение», затем нажми «Добавить».|Varsa Web uygulaması olarak aç seçeneğini etkinleştir ve Ekle’ye dokun.|If available, enable Open as Web App and tap Add.
+Основные материалы подготовлены для автономной работы.|Temel materyaller çevrimdışı kullanım için hazırlandı.|Core materials are ready for offline use.
+Офлайн-кэш ещё не подтверждён: открой приложение с интернетом и дождись готовности.|Çevrimdışı önbellek henüz doğrulanmadı: internetle aç ve hazır olmasını bekle.|Offline cache is not confirmed yet: open online and wait until ready.
+Нет соединения с интернетом.|İnternet bağlantısı yok.|No internet connection.
+Подключение к интернету доступно.|İnternet bağlantısı var.|Internet connection available.
+Доступна новая версия. Текущий урок и прогресс сохранятся, незавершённая игра может начаться заново.|Yeni sürüm hazır. Dersin ve ilerlemen korunur; bitmemiş oyun yeniden başlayabilir.|A new version is available. Your lesson and progress are preserved; an unfinished game may restart.
+Новая версия готова. Уроки и прогресс сохранены.|Yeni sürüm hazır. Dersler ve ilerleme korundu.|New version ready. Lessons and progress are preserved.
+Устанавливаем обновление…|Güncelleme yükleniyor…|Installing update…
+Не удалось сохранить данные на устройстве.|Veriler cihazda kaydedilemedi.|Could not save data on this device.
+Регистрация внутри приложения не требуется. Синхронизация пока не подключена.|Uygulama kayıt gerektirmez. Eşitleme henüz yok.|No account is required. Sync is not available yet.
+Пока нет слов для повторения.|Henüz tekrar edilecek kelime yok.|No words to review yet.
+Ничего не найдено. Попробуй другое написание или сбрось фильтры.|Sonuç yok. Farklı yazımı dene veya filtreleri sıfırla.|No results. Try a different spelling or reset filters.
+В избранном пока нет слов. Нажми звёздочку рядом со словом.|Favoriler boş. Kelimenin yanındaki yıldıza dokun.|No favorites yet. Tap the star next to a word.
+Активность за 7 дней|Son 7 günün etkinliği|Activity over 7 days
+7 дней практики|7 gün alıştırma|7 days of practice
+Веб-приложение|Web uygulaması|Web app
+Весь словарь|Tüm sözlük|Entire dictionary
+Викторина|Bilgi yarışması|Quiz
+Времена года|Mevsimler|Seasons
+Все непросмотренные|İncelenmemiş tüm kayıtlar|All unreviewed
+Вспоминай перевод самостоятельно, затем проверяй себя.|Çeviriyi hatırlamaya çalış, sonra kendini kontrol et.|Recall the translation on your own, then check yourself.
+Выберите JSON-файл резервной копии|JSON yedek dosyasını seçin|Choose a JSON backup file
+Выбирай свой темп и возвращайся к занятиям, когда удобно.|Kendi hızını seç ve uygun olduğunda çalışmaya dön.|Choose your pace and return whenever convenient.
+Выбирай тему и закрепляй лексику|Konu seç ve kelimeleri pekiştir|Choose a topic and reinforce vocabulary
+Глаголы|Fiiller|Verbs
+До 15 карточек за занятие. Слова, которые не вспомнишь, попадут в повторение ошибок.|Oturum başına en fazla 15 kart. Hatırlayamadığın kelimeler tekrar listene eklenir.|Up to 15 cards per session. Words you cannot recall go into mistake review.
+Добавить слова из словаря|Sözlükten kelime ekle|Add words from dictionary
+Добавь Алан халкъ на главный экран смартфона.|Алан халкъ uygulamasını telefonunun ana ekranına ekle.|Add Алан халкъ to your phone home screen.
+Древность|Antik çağ|Ancient history
+Ещё не просмотрено|Henüz incelenmedi|Not yet reviewed
+Заверши урок или практику, чтобы отметить день.|Günü işaretlemek için bir ders veya alıştırma tamamla.|Complete a lesson or practice to mark the day.
+Задание|Alıştırma|Exercise
+Закрепляй знакомые слова в удобном темпе.|Bildiğin kelimeleri kendi hızında pekiştir.|Reinforce familiar words at your own pace.
+Закрепляются|Pekiştiriliyor|Being reinforced
+Знакомство|Tanışma|Introductions
+Играть|Oyna|Play
+Инструкция Apple|Apple kılavuzu|Apple instructions
+Инструкция Google|Google kılavuzu|Google instructions
+Исследования|Araştırmalar|Research
+Источник|Kaynak|Source
+Ищи слова, выражения и разбирай предложения по словарю.|Kelime ve ifade ara, cümleleri sözlükle çözümle.|Look up words and phrases and break sentences down with the dictionary.
+К словарю|Sözlüğe dön|Back to dictionary
+Как установить|Nasıl yüklenir|How to install
+Календарь|Takvim|Calendar
+Короткие фразы для повседневных ситуаций.|Günlük durumlar için kısa ifadeler.|Short phrases for everyday situations.
+Личности, внёсшие вклад в язык, искусство и просвещение.|Dile, sanata ve eğitime katkıda bulunan kişiler.|People who contributed to language, art and education.
+Международное обновление|Uluslararası güncelleme|International update
+Местоимения|Zamirler|Pronouns
+Мини-диалоги|Kısa diyaloglar|Mini-dialogues
+Мини-диалоги и примеры|Kısa diyaloglar ve örnekler|Mini-dialogues and examples
+Мои достижения|Başarılarım|My achievements
+Мой маршрут|Öğrenme planım|My learning plan
+На сегодня|Bugün için|For today
+Набор для игр «Найди пару» и «Собери слово»|Eşini bul ve Kelime oluştur için kelime grubu|Word set for Find a pair and Build a word
+Набор записей|Kayıt grubu|Entry set
+Название подборки|Liste adı|Word set name
+Направления|Yönler|Directions
+Нартские сказания и народная память|Nart destanları ve halk hafızası|Nart tales and collective memory
+Настроить|Ayarla|Configure
+Начать задание|Alıştırmaya başla|Start exercise
+Начать повторение|Tekrara başla|Start review
+Начать упражнение|Alıştırmaya başla|Start exercise
+Небольшое занятие в удобном темпе.|Kendi hızında kısa bir alıştırma.|A short session at your own pace.
+Новое время|Yeni çağ|Modern history
+Объедините сохранённую копию с текущим прогрессом.|Yedeği mevcut ilerlemeyle birleştirin.|Merge the saved backup with current progress.
+Одежда|Giysi|Clothing
+От древности до XX века. Источники и гипотезы.|Antik çağdan 20. yüzyıla. Kaynaklar ve varsayımlar.|From ancient times to the 20th century. Sources and hypotheses.
+Открыть|Aç|Open
+Открыть словарь|Sözlüğü aç|Open dictionary
+Отметить и дальше|İşaretle ve ilerle|Mark and continue
+Отметить прочитанным|Okundu olarak işaretle|Mark as read
+Охват словаря|Sözlük kapsamı|Vocabulary coverage
+Повторяй язык и культуру в своём темпе.|Dili ve kültürü kendi hızında tekrar et.|Review language and culture at your own pace.
+Повторять|Tekrar et|Review
+Подробнее|Daha fazla|Details
+Подробный тренажёр|Ayrıntılı alıştırmalar|Detailed trainer
+Правила с примерами и упражнениями на отдельные темы.|Konulara göre kurallar, örnekler ve alıştırmalar.|Rules with examples and exercises by topic.
+Практика выражений|İfade alıştırmaları|Phrase practice
+Практиковаться|Alıştırma yap|Practice
+Приветствие и простые слова|Selamlaşma ve basit kelimeler|Greetings and simple words
+Проверить обновления|Güncellemeleri kontrol et|Check for updates
+Пропустить|Atla|Skip
+Работа над ошибками|Hatalar üzerinde çalışma|Work on mistakes
+Разговорная практика|Konuşma alıştırması|Conversation practice
+Резервная копия|Yedek|Backup
+Родной язык|Ana dil|Heritage language
+Родной язык с нуля|Ana dili sıfırdan öğren|Start your heritage language from zero
+Семья и люди|Aile ve insanlar|Family and people
+Скачать отчёт вычитки|İnceleme raporunu indir|Download review report
+Следи за развитием проекта и предлагай улучшения.|Projenin gelişimini takip et ve iyileştirmeler öner.|Follow the project's development and suggest improvements.
+Слова и формы|Kelimeler ve biçimler|Words and forms
+Слова, которых ты уже коснулся в упражнениях|Alıştırmalarda karşılaştığın kelimeler|Words you have encountered in exercises
+Словарь и замечания|Sözlük ve notlar|Dictionary and feedback
+Слово дня|Günün kelimesi|Word of the day
+Собери слово|Kelime oluştur|Build a word
+Собери фразу|Cümle oluştur|Build a phrase
+Собирай слова по темам и тренируй только нужные.|Kelimeleri konulara göre topla ve ihtiyaç duyduklarını çalış.|Collect words by topic and practice just what you need.
+Собрать фразу|Cümle oluştur|Build a phrase
+Создать|Oluştur|Create
+Средневековье|Orta Çağ|Middle Ages
+Традиции и культурное наследие|Gelenekler ve kültürel miras|Traditions and cultural heritage
+Тренируй порядок слов и понимание знакомых выражений.|Kelime sırasını ve bilinen ifadeleri anlamayı çalış.|Practice word order and comprehension of familiar expressions.
+Уровень обучения|Öğrenme seviyesi|Learning level
+Цель на день|Günlük hedef|Daily goal
+Цель можно менять в любое время. Пропущенные дни не уменьшают прогресс.|Hedefini istediğin zaman değiştirebilirsin. Kaçırılan günler ilerlemeyi azaltmaz.|Change your goal at any time. Missed days do not reduce progress.
+Читать|Oku|Read
+Читать источник|Kaynağı oku|Read source
+Читать разговорник|Konuşma kılavuzunu oku|Read phrasebook
+Что работает|Çalışan özellikler|Available features
+Язык и диалект|Dil ve lehçe|Language and dialect
+Карачаевский вариант|Karaçay biçimi|Karachay variant
+карачаевский вариант|Karaçay biçimi|Karachay variant
+балкарский вариант|Malkar biçimi|Balkar variant
+словарная форма|Sözlük biçimi|Dictionary form
+региональный вариант|Bölgesel biçim|Regional variant
+`.trim().split('\n').map(l=>{const [key,tr,en]=l.split('|');return [key,[tr,en]]}));
+function translateUI(value){
+ if(!['tr','en'].includes(state.lang))return value;
+ const raw=String(value),key=raw.trim(),idx=state.lang==='tr'?0:1,hit=Object.hasOwn(UI_STRINGS,key)?UI_STRINGS[key]:null;
+ if(hit)return raw.replace(key,hit[idx]);
+ const rules=[
+ [/^(\d+) ответов$/,'$1 cevap','$1 answers'],
+ [/^(\d+) из (\d+) пар$/,'$1 / $2 eşleşme','$1 of $2 pairs'],
+ [/^Начать · (\d+) слов$/,'Başla · $1 kelime','Start · $1 words'],
+ [/^Лучшая серия: (\d+) дн\.$/,'En iyi seri: $1 gün','Best streak: $1 days'],
+ [/^Найдено: (\d+)$/,'Bulunan: $1','Found: $1'],
+ [/^Вопрос (\d+) из (\d+)$/,'Soru $1 / $2','Question $1 of $2'],
+ [/^Страница (\d+) из (\d+)$/,'Sayfa $1 / $2','Page $1 of $2'],
+ [/^(\d+) из (\d+) уроков пройдено$/,'$1 / $2 ders tamamlandı','$1 of $2 lessons completed'],
+ [/^(\d+) слов, выражений и словоформ для практики\.$/,'Alıştırma için $1 kelime, ifade ve kelime biçimi.','$1 words, phrases and word forms for practice.'],
+ [/^(\d+) слов$/,'$1 kelime','$1 words'],
+ [/^(\d+) дн\.$/,'$1 gün','$1 days'],
+ [/^Верный ответ: (.*)$/,'Doğru cevap: $1','Correct answer: $1'],
+ [/^Допустимые ответы \((\d+)\)$/,'Kabul edilen cevaplar ($1)','Accepted answers ($1)'],
+ [/^Избранное \((\d+)\)$/,'Favoriler ($1)','Favorites ($1)'],
+ [/^Повторение \((\d+)\)$/,'Tekrar ($1)','Review ($1)'],
+ [/^Мои замечания \((\d+)\)$/,'Notlarım ($1)','My feedback ($1)'],
+ [/^Версия (\d+\.\d+\.\d+)$/,'Sürüm $1','Version $1'],
+ [/^Алан халкъ · версия (.*)$/,'Алан халкъ · sürüm $1','Алан халкъ · version $1']
+ ];
+ for(const [re,tr,en] of rules)if(re.test(key))return raw.replace(key,key.replace(re,idx===0?tr:en));
+ return raw;
+}
+// Deliberately approximate reading aid, not an official alphabet or pronunciation standard.
+const LATIN_HINT_MAP={'къ':'q','гъ':'ğ','нг':'ñ','дж':'c','ч':'ç','ш':'ş','щ':'şç','ж':'j','х':'h','ц':'ts','ё':'ö','ю':'ü','я':'ya','э':'e','ы':'ı','й':'y','а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','з':'z','и':'i','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','ъ':'’','ь':'ʹ'};
+function latinHint(value){return String(value).normalize('NFC').replace(/къ|гъ|нг|дж|[а-яё]/giu,x=>{const y=LATIN_HINT_MAP[x.toLowerCase()]??x;return x[0]===x[0].toUpperCase()?y[0].toUpperCase()+y.slice(1):y})}
+function latinHTML(w){return state.latinHints?'<small class="latin-hint" lang="und-Latn">'+escape(latinHint(w))+'</small>':''}
+function setLatinHints(value){state.latinHints=!!value;save();render()}
+function setUILanguage(value){if(!UI_LANGS.includes(value))return;state.lang=value;save();$('modal').close();render()}
+function interfaceSettings(){
+ return '<section class="card international-settings"><h3>'+ui('Язык интерфейса','Arayüz dili','Interface language')+'</h3><div class="filterrow" role="group" aria-label="'+ui('Язык интерфейса','Arayüz dili','Interface language')+'">'+UI_LANGS.map(v=>'<button type="button" class="level '+(state.lang===v?'active':'')+'" aria-pressed="'+(state.lang===v)+'" onclick="setUILanguage(\''+v+'\')">'+UI_NAMES[v]+'</button>').join('')+'</div><label class="latin-toggle"><input type="checkbox" '+(state.latinHints?'checked':'')+' onchange="setLatinHints(this.checked)"> '+ui('Показывать латинскую подсказку','Latin harfli ipucunu göster','Show Latin-script hint')+'</label><p class="sub">'+ui('Латиница — приблизительная подсказка для чтения, не официальный алфавит. Ответы проверяются по исходному написанию.','Latin harfleri yaklaşık bir okuma yardımcısıdır, resmî alfabe değildir. Cevaplar özgün yazımla kontrol edilir.','Latin script is an approximate reading aid, not an official alphabet. Answers are checked against the original spelling.')+'</p>'+(['tr','en'].includes(state.lang)?'<p class="note">'+ui('','Dersler ve sözlükte çeviri dili şimdilik Rusçadır.','Lessons and dictionary currently use Russian translations.')+'</p>':'')+'</section>'
+}
+function languageMenu(){$('modalbody').innerHTML=interfaceSettings();$('modal').showModal()}
+function rootShortcut(){return '<a class="card roots-shortcut" href="#roots"><span class="symbol" aria-hidden="true">◇</span><div><h3>'+ui('Мои корни','Köklerim','My roots')+'</h3><p>'+ui('Начни знакомство с языком, где бы ты ни жил.','Nerede yaşarsan yaşa, dilini keşfet.','Discover your heritage language wherever you live.')+'</p></div></a>'}
+const ROOT_STARTER=[[0,'merhaba','hello'],[1,'dağ','mountain'],[2,'su','water'],[3,'güneş','sun'],[4,'dil','language'],[5,'çocuk','child'],[6,'el','hand'],[7,'bal','honey'],[10,'baba','father'],[11,'anne','mother'],[12,'ev','home'],[15,'kitap','book']];
+function rootsView(){
+ $('view').innerHTML=heading(ui('Мои корни','Köklerim','My roots'),ui('Наследие не зависит от того, где ты вырос.','Mirasın nerede büyüdüğüne bağlı değil.','Your heritage does not depend on where you grew up.'))+
+ '<section class="hero roots-hero"><div class="herotext"><h2>'+ui('Родной язык с нуля','Ana dili sıfırdan öğren','Start your heritage language from zero')+'</h2><p>'+ui('Для тех, кто живёт далеко от Кавказа или только начинает знакомиться с языком семьи.','Kafkasya’dan uzakta yaşayanlar veya aile dilini yeni öğrenenler için.','For people living far from the Caucasus or just discovering their family language.')+'</p><a class="primary" href="#language">'+ui('Начать обучение','Öğrenmeye başla','Start learning')+'</a></div></section>'+interfaceSettings()+
+ '<section class="card"><h2>'+ui('Первые 12 слов','İlk 12 kelime','Your first 12 words')+'</h2><p class="sub">'+ui('Переводы-подсказки на основе текущего словаря. Требуют языковой вычитки.','Mevcut sözlüğe dayanan çeviri ipuçları. Dil incelemesi gerektirir.','Glosses based on the existing dictionary. They require language review.')+'</p>'+ROOT_STARTER.map(([i,tr,en])=>'<div class="wordrow root-word"><div><b>'+escape(data[i][0])+'</b>'+latinHTML(data[i][0])+'</div><span>'+escape(ui(data[i][1],tr,en))+'</span></div>').join('')+'<a class="secondary" href="#dictionary">'+ui('Открыть словарь','Sözlüğü aç','Open dictionary')+'</a></section>'+
+ '<div class="grid home-grid">'+tile('language','А',ui('Язык семьи','Aile dili','Family language'),ui('Уроки и диалекты','Dersler ve lehçeler','Lessons and dialects'))+tile('history','◷',ui('История','Tarih','History'),ui('Познакомься с наследием','Mirası keşfet','Discover heritage'))+tile('culture','◇',ui('Культура','Kültür','Culture'),ui('Традиции','Gelenekler','Traditions'))+tile('phrases','◌',ui('Разговорник','Konuşma kılavuzu','Phrasebook'),ui('Практика общения','Konuşma alıştırması','Conversation practice'))+'</div>'+
+ '<p class="note">'+ui('Существующие 166 уроков и 1500 слов используют русский язык как язык перевода. Новые языки обучения появятся после проверки материалов.','Mevcut 166 ders ve 1500 kelimelik sözlükte çeviri dili Rusçadır. Yeni kurslar içerik incelendikten sonra eklenecek.','The existing 166 lessons and 1,500 dictionary entries use Russian as the translation language. New courses will follow after content review.')+'</p>';
+}
+function setupInternationalUI(){
+ if(typeof MutationObserver!=='function'||!document.body)return;
+ const originals=new WeakMap(),attrs=new WeakMap();
+ const allowed='button,a,h1,h2,h3,h4,label,summary,option,.sub,.note,.metric span,.stat span,.crumb,.sidefoot,.sidefoot small,.brand small,.page-controls span,.feedback,.trainer16-tag,.guide-grid p,.herotext p,.tile p,.dialect-form small,.tag,.card > p,.card ol li,footer';
+ const protectedText='.quizword,.choices,.pair-grid,.pair-col,.pair-column,.root-word,.wordrow:not(.dictrow),.latin-hint,.course-source p,.course-source a,.heritage-grid article p,.dialogue,.dictrow > span,.dictrow b,.dialect-form b,input,textarea';
+ function localizeNode(n){
+  const el=n.parentElement;if(!el||!el.closest(allowed)||el.closest(protectedText))return;
+  let v=n.nodeValue;let prev=originals.get(n);if(prev&&v===prev.translated)v=prev.original;
+  const next=translateUI(v);originals.set(n,{original:v,translated:next});if(n.nodeValue!==next)n.nodeValue=next;
+ }
+ function localize(){
+  document.documentElement.lang=state.lang==='kb'?'krc':state.lang;
+  document.querySelectorAll('option:not([value])').forEach(el=>el.setAttribute('value',el.value));
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(walker.nextNode())localizeNode(walker.currentNode);
+  document.querySelectorAll('[aria-label],[placeholder],[title],option').forEach(el=>{
+   if(el.tagName==='OPTION'&&!el.hasAttribute('value'))el.setAttribute('value',el.value);
+   let record=attrs.get(el)||{};for(const k of ['aria-label','placeholder','title'])if(el.hasAttribute(k)){let curr=el.getAttribute(k),old=record[k],src=old&&curr===old.translated?old.original:curr,next=translateUI(src);record[k]={original:src,translated:next};if(curr!==next)el.setAttribute(k,next)}attrs.set(el,record)
+  });
+ }
+ let scheduled=false;const obs=new MutationObserver(()=>{if(!scheduled){scheduled=true;queueMicrotask(()=>{scheduled=false;localize()})}});obs.observe(document.body,{subtree:true,childList:true,characterData:true});localize();
+}
+
 const dictionaryCategories=['Новые v0.10',...allCategories];
-const dictionaryIndex=data.map((w,i)=>({w,i,keys:[...forms(w[0]),w[1],...splitMeaning(w[1])].map(normalAnswer),ruKeys:[w[1],...splitMeaning(w[1])].map(russianKey)}));
+const dictionaryIndex=data.map((w,i)=>({w,i,keys:[...forms(w[0]),...forms(w[0]).map(latinHint),w[1],...splitMeaning(w[1])].map(normalAnswer),ruKeys:[w[1],...splitMeaning(w[1])].map(russianKey)}));
 function dictionary(){ $('view').innerHTML=heading('Словарь',data.length+' слов, выражений и словоформ для практики.')+'<div class="card dict-search"><div class="searchline"><input class="search" type="search" maxlength="160" id="search" placeholder="тау или гора" aria-label="Поиск слов" value="'+escape(dictionaryQuery)+'"><button class="secondary" onclick="clearDictionarySearch()">Очистить</button></div><div class="dict-filter-row"><div class="filterrow" id="filters">'+['Все','Избранное'].map((c,i)=>'<button class="level '+(c===dictionaryFilter?'active':'')+'" aria-pressed="'+(c===dictionaryFilter)+'" onclick="filterDictionary('+i+')">'+escape(c)+'</button>').join('')+'</div><label class="category-label" for="dict-category">Тема<select class="search" id="dict-category" onchange="filterDictionary(Number(this.value))"><option value="0">Все темы</option>'+dictionaryCategories.map((c,i)=>'<option value="'+(i+2)+'" '+(dictionaryFilter===c?'selected':'')+'>'+escape(c==='Новые v0.10'?'Новые записи':c)+'</option>').join('')+'</select></label></div><div class="quick-actions"><button class="secondary" onclick="flashSetup()">Карточки слов</button><button class="secondary" onclick="favoritePractice()">Учить избранное</button><a class="secondary" href="#sets">Мои подборки</a><a class="secondary" href="#trainer">Тренажёр слов</a></div></div><p class="sub" id="dictionary-count" aria-live="polite"></p><p class="sub dict-caution">Переводы и региональные варианты ещё проверяются.</p><div class="card" id="results"></div><details class="course-source"><summary>Проверка словаря и замечания</summary>'+note+'<div class="actionline"><button class="secondary" onclick="openWordReview()">Вычитка словаря</button><button class="secondary" id="correction-count" onclick="correctionsView()">Мои замечания ('+state.corrections.length+')</button></div></details>'+sources;$('search').addEventListener('input',()=>{dictionaryQuery=$('search').value;dictionaryPage=0;dictionaryResults()});dictionaryResults()}
 function filterDictionary(i){dictionaryFilter=['Все','Избранное',...dictionaryCategories][i]||'Все';dictionaryPage=0;dictionary()}
 function clearDictionarySearch(){dictionaryQuery='';dictionaryPage=0;$('search').value='';dictionaryResults();$('search').focus?.()}
@@ -240,9 +683,9 @@ function swapDirection(){let d=Number($('dir').value)===1?1:0,q=$('query').value
 function clearTranslation(){$('query').value='';translationText='';translationAlternatives=[];$('answer').innerHTML=''}
 
 let historyFilter='Все';
-function history(){ $('view').innerHTML=heading('История','От древности до XX века. Источники и гипотезы.')+'<div class="note">Исторические свидетельства и исследовательские интерпретации различаются. Материалы требуют исторической редакторской проверки.</div><div class="filterrow">'+['Все','Древность','Средневековье','Новое время','Исследования'].map((x,i)=>'<button class="level '+(historyFilter===x?'active':'')+'" onclick="filterHistory('+i+')">'+x+'</button>').join('')+'</div><div class="timeline">'+articles.map((a,i)=>({...a,i})).filter(a=>historyFilter==='Все'||a.kind===historyFilter).map(a=>'<article class="card"><span class="tag">'+escape(a.period)+'</span><h3>'+escape(a.title)+'</h3><p>'+escape(a.text)+'</p><div class="actionline"><a class="source" href="'+a.url+'" target="_blank" rel="noopener noreferrer">Источник</a><button class="secondary" onclick="markRead('+a.i+')">'+(state.read.includes(a.i)?'✓ Прочитано':'Отметить прочитанным')+'</button></div></article>').join('')+'</div>'}
-function filterHistory(i){historyFilter=['Все','Древность','Средневековье','Новое время','Исследования'][i];history()}
-function markRead(i){if(!articles[i])return;if(!state.read.includes(i)){state.read.push(i);save()}history()}
+function historyView(){ $('view').innerHTML=heading('История','От древности до XX века. Источники и гипотезы.')+'<div class="note">Исторические свидетельства и исследовательские интерпретации различаются. Материалы требуют исторической редакторской проверки.</div><div class="filterrow">'+['Все','Древность','Средневековье','Новое время','Исследования'].map((x,i)=>'<button class="level '+(historyFilter===x?'active':'')+'" onclick="filterHistory('+i+')">'+x+'</button>').join('')+'</div><div class="timeline">'+articles.map((a,i)=>({...a,i})).filter(a=>historyFilter==='Все'||a.kind===historyFilter).map(a=>'<article class="card"><span class="tag">'+escape(a.period)+'</span><h3>'+escape(a.title)+'</h3><p>'+escape(a.text)+'</p><div class="actionline"><a class="source" href="'+a.url+'" target="_blank" rel="noopener noreferrer">Источник</a><button class="secondary" onclick="markRead('+a.i+')">'+(state.read.includes(a.i)?'✓ Прочитано':'Отметить прочитанным')+'</button></div></article>').join('')+'</div>'}
+function filterHistory(i){historyFilter=['Все','Древность','Средневековье','Новое время','Исследования'][i];historyView()}
+function markRead(i){if(!articles[i])return;if(!state.read.includes(i)){state.read.push(i);save()}historyView()}
 function collection(title,sub,items){$('view').innerHTML=heading(title,sub)+'<div class="grid heritage-grid">'+items.map(a=>'<article class="card"><span class="symbol">'+(a.icon||'✧')+'</span><h3>'+escape(a.title)+'</h3><p>'+escape(a.text)+'</p>'+(a.url?'<a class="source" href="'+a.url+'" target="_blank" rel="noopener noreferrer">Читать источник</a>':'<small class="sub">Редакторский материал</small>')+'</article>').join('')+'</div>'}
 function heroes(){$('view').innerHTML=heading('Герои народа','Личности, внёсшие вклад в язык, искусство и просвещение.')+'<div class="grid heritage-grid">'+heroesExtended.map(h=>'<article class="card hero-profile"><div class="profile-initials">'+h.initials+'</div><span class="tag">'+escape(h.field)+'</span><h3>'+escape(h.name)+'</h3><p class="sub">'+escape(h.years)+'</p><p>'+escape(h.text)+'</p><a class="source" href="'+h.url+'" target="_blank" rel="noopener noreferrer">Биография и источник</a></article>').join('')+'</div><p class="sub">Портреты будут добавлены после проверки прав и подлинности изображений.</p>'}
 function phrases(){$('view').innerHTML=heading('Разговорник','Короткие фразы для повседневных ситуаций.')+note+'<div class="card"><h3>Практика выражений</h3><p>Проверь себя по словарю, повтори вопросы, приветствия и ответы.</p><button class="primary" onclick="phrasePractice()">Практиковаться</button><a class="secondary" href="#practice15">Собрать фразу</a></div><div class="sectionhead"><h2>Мини-диалоги и примеры</h2></div><div class="grid heritage-grid">'+conversationSets.map((c,i)=>'<article class="card"><h3>'+escape(c.title)+'</h3><p>'+escape(c.description)+'</p><button class="secondary" onclick="conversationView('+i+')">Читать</button></article>').join('')+'</div>'}
@@ -279,7 +722,7 @@ function leaveQuiz(){if(quiz?.type==='lesson'){if(route()==='language')language(
 function startPractice(pool,title){if(!pool.length){$('view').innerHTML=heading(title,'Пока нет слов для повторения.')+'<button class="secondary" onclick="render()">Назад</button>';return}quiz={type:'practice',title,pos:0,correct:0,questions:makeQuestions(shuffle(pool).slice(0,10)),missed:[],answered:false};quizView()}
 function favoritePractice(){startPractice(state.favorites,'Избранные слова')}
 function reviewPractice(){startPractice(state.review,'Повторение ошибок')}
-function quizView(){let q=quiz.questions[quiz.pos];quiz.answered=false;$('view').innerHTML=heading(quiz.type==='lesson'?lessons[quiz.id].title:(quiz.title||'Историческая викторина'),'Вопрос '+(quiz.pos+1)+' из '+quiz.questions.length)+'<div class="bar"><span style="width:'+quiz.pos/quiz.questions.length*100+'%"></span></div><div class="card"><p>'+(q.typed?'Напиши перевод на карачаево-балкарском':(quiz.type==='lesson'||quiz.type==='practice'||quiz.type==='daily')?(q.reverse?'Выбери перевод на карачаево-балкарском':'Выбери перевод на русском'):'Выбери правильный ответ')+'</p><div class="quizword">'+escape(q.reverse||quiz.type==='history'||quiz.type==='grammar'?q.q:formText(q.q))+'</div>'+((q.otherMeanings?.length)?'<p class="sub">Тема: '+escape(q.context)+'</p>':'')+(q.typed?'<form id="answer-form"><p class="sub">Подойдут оба известных варианта языка.</p><input class="search" id="answer" aria-label="Твой перевод" placeholder="Напиши ответ" autocomplete="off" required><div class="keypad" aria-label="Буквы и сочетания">'+['къ','гъ','нг','дж','ё','ю','ъ'].map((letter,i)=>'<button type="button" class="secondary" onclick="insertQuizLetter('+i+')">'+letter+'</button>').join('')+'</div><button class="secondary" type="submit" id="submit-answer">Проверить</button></form>':'<div class="choices">'+q.choices.map((c,i)=>'<button class="option" onclick="checkQuiz('+i+')">'+escape(q.reverse?formText(c):c)+'</button>').join('')+'</div>')+'<p class="feedback" aria-live="polite" id="feedback"></p><div id="dialect-answer-detail"></div><button class="primary" id="next" disabled onclick="nextQuiz()">Дальше</button> <button class="secondary" onclick="leaveQuiz()">'+(quiz.type==='lesson'?'Выйти и сохранить':'Выйти')+'</button></div>';if(q.typed)$('answer-form').onsubmit=e=>{e.preventDefault();checkTyped()}}
+function quizView(){let q=quiz.questions[quiz.pos];quiz.answered=false;$('view').innerHTML=heading(quiz.type==='lesson'?lessons[quiz.id].title:(quiz.title||'Историческая викторина'),'Вопрос '+(quiz.pos+1)+' из '+quiz.questions.length)+'<div class="bar"><span style="width:'+quiz.pos/quiz.questions.length*100+'%"></span></div><div class="card"><p>'+(q.typed?'Напиши перевод на карачаево-балкарском':(quiz.type==='lesson'||quiz.type==='practice'||quiz.type==='daily')?(q.reverse?'Выбери перевод на карачаево-балкарском':'Выбери перевод на русском'):'Выбери правильный ответ')+'</p><div class="quizword">'+escape(q.reverse||quiz.type==='history'||quiz.type==='grammar'?q.q:formText(q.q))+(!q.reverse&&['lesson','practice','daily'].includes(quiz.type)?latinHTML(formText(q.q)):'')+'</div>'+((q.otherMeanings?.length)?'<p class="sub">Тема: '+escape(q.context)+'</p>':'')+(q.typed?'<form id="answer-form"><p class="sub">Подойдут оба известных варианта языка.</p><input class="search" id="answer" aria-label="Твой перевод" placeholder="Напиши ответ" autocomplete="off" required><div class="keypad" aria-label="Буквы и сочетания">'+['къ','гъ','нг','дж','ё','ю','ъ'].map((letter,i)=>'<button type="button" class="secondary" onclick="insertQuizLetter('+i+')">'+letter+'</button>').join('')+'</div><button class="secondary" type="submit" id="submit-answer">Проверить</button></form>':'<div class="choices">'+q.choices.map((c,i)=>'<button class="option" onclick="checkQuiz('+i+')">'+escape(q.reverse?formText(c):c)+'</button>').join('')+'</div>')+'<p class="feedback" aria-live="polite" id="feedback"></p><div id="dialect-answer-detail"></div><button class="primary" id="next" disabled onclick="nextQuiz()">Дальше</button> <button class="secondary" onclick="leaveQuiz()">'+(quiz.type==='lesson'?'Выйти и сохранить':'Выйти')+'</button></div>';if(q.typed)$('answer-form').onsubmit=e=>{e.preventDefault();checkTyped()}}
 function normalAnswer(s){return String(s).normalize('NFC').toLowerCase().trim().replace(/[.!?…]+$/u,'').trim().replace(/\s+/g,' ')}
 function insertQuizLetter(i){const el=$('answer'),letter=['къ','гъ','нг','дж','ё','ю','ъ'][i];if(!el||el.disabled||quiz?.answered||!letter)return;const start=el.selectionStart??el.value.length,end=el.selectionEnd??start;el.value=el.value.slice(0,start)+letter+el.value.slice(end);el.focus?.();el.setSelectionRange?.(start+letter.length,start+letter.length)}
 function checkTyped(){let q=quiz.questions[quiz.pos],value=$('answer').value;if(!value.trim()||quiz.answered)return;$('answer').disabled=true;$('submit-answer').disabled=true;document.querySelectorAll('.keypad button').forEach(el=>el.disabled=true);finishAnswer(isTypedAnswerCorrect(q,value),value)}
@@ -314,7 +757,7 @@ function flashView(){
     $('view').innerHTML=heading('Карточки завершены','Знакомые слова: '+flash.known+' из '+flash.pool.length)+ '<div class="card"><p>Слова, которые нужно повторить: '+(flash.pool.length-flash.known)+'.</p><div class="actionline"><button class="primary" onclick="flashSetup()">Новый набор</button><button class="secondary" onclick="reviewPractice()">Повторить ошибки</button><button class="secondary" onclick="games()">К играм</button></div></div>';return
   }
   let i=flash.pool[flash.pos],w=data[i],front=flash.dir?w[1]:formText(w[0]),answer=flash.dir?matchingForms(w[1]).map(formText).filter((x,j,a)=>a.indexOf(x)===j).join(' / '):w[1];
-  $('view').innerHTML=heading('Карточки слов','Слово '+(flash.pos+1)+' из '+flash.pool.length)+'<div class="bar"><span style="width:'+flash.pos/flash.pool.length*100+'%"></span></div><div class="card flash-card"><small>'+escape(categories[i])+'</small><div class="quizword">'+escape(front)+'</div><div class="flash-answer" aria-live="polite">'+(flash.shown?'<strong>'+escape(answer)+'</strong>':'<p>Вспомни перевод, прежде чем открыть ответ.</p>')+'</div><div class="actionline">'+(flash.shown?'<button class="secondary" onclick="rateFlash(false)">Не вспомнил</button><button class="primary" onclick="rateFlash(true)">Вспомнил</button>':'<button class="primary" onclick="revealFlash()">Показать ответ</button>')+'</div></div><button class="secondary" onclick="exitFlash()">Закончить занятие</button>'
+  $('view').innerHTML=heading('Карточки слов','Слово '+(flash.pos+1)+' из '+flash.pool.length)+'<div class="bar"><span style="width:'+flash.pos/flash.pool.length*100+'%"></span></div><div class="card flash-card"><small>'+escape(categories[i])+'</small><div class="quizword">'+escape(front)+(!flash.dir?latinHTML(front):'')+'</div><div class="flash-answer" aria-live="polite">'+(flash.shown?'<strong>'+escape(answer)+'</strong>'+(flash.dir?latinHTML(answer):''):'<p>Вспомни перевод, прежде чем открыть ответ.</p>')+'</div><div class="actionline">'+(flash.shown?'<button class="secondary" onclick="rateFlash(false)">Не вспомнил</button><button class="primary" onclick="rateFlash(true)">Вспомнил</button>':'<button class="primary" onclick="revealFlash()">Показать ответ</button>')+'</div></div><button class="secondary" onclick="exitFlash()">Закончить занятие</button>'
 }
 function revealFlash(){if(!flash||flash.pos>=flash.pool.length)return;flash.shown=true;flashView()}
 function rateFlash(known){if(!flash||!flash.shown||flash.pos>=flash.pool.length)return;let i=flash.pool[flash.pos];if(known){flash.known++;state.review=state.review.filter(x=>x!==i)}else if(!state.review.includes(i))state.review.push(i);recordReview(i,known);flash.pos++;flash.shown=false;if(flash.pos===flash.pool.length)markStudyDay();save();flashView()}
@@ -360,7 +803,7 @@ function parseProgressBackup(raw){
  for(const [k,max] of Object.entries(limits)){let a=payload[k]??[];if(!Array.isArray(a)||a.length>10000||a.some(i=>!Number.isInteger(i)||i<0||i>=max))throw Error('Некорректные записи: '+k);out[k]=[...new Set(a)]}
  out.dailyDays=cleanDays(payload.dailyDays);out.studyDays=cleanDays([...(Array.isArray(payload.studyDays)?payload.studyDays:[]),...out.dailyDays]);out.reviewSchedule=cleanSchedule(payload.reviewSchedule);
  out.lessonDrafts=cleanDrafts(payload.lessonDrafts);out.wordSets=cleanSets(payload.wordSets);out.activity=cleanActivity(payload.activity);out.wordStats=cleanWordStats(payload.wordStats);out.dailyGoal=PLAN_TARGETS.includes(payload.dailyGoal)?payload.dailyGoal:5;
- out.level=courseLevels.includes(payload.level)?payload.level:defaultState.level;out.lang=['ru','kb'].includes(payload.lang)?payload.lang:'ru';out.textSize=payload.textSize==='large'?'large':'normal';out.dialectPreference=DIALECT_MODES.includes(payload.dialectPreference)?payload.dialectPreference:'both';
+ out.level=courseLevels.includes(payload.level)?payload.level:defaultState.level;out.lang=['ru','kb','tr','en'].includes(payload.lang)?payload.lang:'ru';out.studyLanguage='krc';out.latinHints=payload.latinHints===true;out.textSize=payload.textSize==='large'?'large':'normal';out.dialectPreference=DIALECT_MODES.includes(payload.dialectPreference)?payload.dialectPreference:'both';
  for(const k of ['corrections','editorQueue']){let a=payload[k]??[];if(!Array.isArray(a)||a.length>2000)throw Error('Некорректные замечания.');out[k]=a.map(cleanProposal).filter(Boolean)}
  return out;
 }
@@ -416,13 +859,13 @@ function feedbackReport(category,message){
 }
 function newsView(){
  $('view').innerHTML=heading('Связь и новости','Следи за развитием проекта и предлагай улучшения.')+
- '<div class="card news-card"><p class="sub">Версия 1.7.1</p><h3>Язык и диалект</h3><p>Карачаево-балкарский язык и предпочтительный диалект теперь показаны отдельно. Данные и прогресс сохранены.</p></div><div class="card news-card"><p class="sub">Версия 1.7.0</p><h3>Варианты языка в заданиях</h3><p>Выбор предпочтительного варианта, список допустимых ответов и замечания прямо из упражнения. Словарь продолжает проходить вычитку.</p></div><div class="card news-card"><p class="sub">Версия 1.6.0</p><h3>Словарный тренажёр</h3><p>Практика по темам, работа над ошибками и статистика по каждому слову. Прежние данные сохранены.</p></div><div class="card news-card"><p class="sub">Версия 1.5.0</p><h3>Личный маршрут и практика фраз</h3><p>Подборки слов, цель на день, упражнения по разговорнику и статистика за неделю.</p></div><div class="card news-card"><p class="sub">Версия 1.4.0 · 20 декабря 2026</p><h3>Учёба с героями</h3><p>Новый главный экран, интервальное повторение, серия занятий и четыре персонажа. Словарь и уроки сохранены.</p></div><div class="card news-card"><p class="sub">Версия 1.3.1 · 19 декабря 2026</p><h3>Связь и новости проекта</h3><p>Добавлена ссылка на официальный информационный канал проекта. Материалы, задания дня и достижения сохранены.</p><p class="sub">Версия 1.2: слово дня, ежедневная практика, достижения и мобильное меню.</p><div class="actionline"><a class="secondary" href="../#news">Официальный сайт</a><a class="secondary" href="#progress">Резервная копия прогресса</a></div></div>'+
+ '<div class="card news-card"><p class="sub">Версия 2.0.0</p><h3>'+ui('Международное обновление','Uluslararası güncelleme','International update')+'</h3><p>'+ui('Русский, турецкий и английский интерфейсы, раздел «Мои корни» и латинские подсказки.','Rusça, Türkçe ve İngilizce arayüzler, Köklerim bölümü ve Latin harfli ipuçları.','Russian, Turkish and English interface options, My roots and Latin-script hints.')+'</p></div><div class="card news-card"><p class="sub">Версия 1.7.1</p><h3>Язык и диалект</h3><p>Карачаево-балкарский язык и предпочтительный диалект теперь показаны отдельно. Данные и прогресс сохранены.</p></div><div class="card news-card"><p class="sub">Версия 1.7.0</p><h3>Варианты языка в заданиях</h3><p>Выбор предпочтительного варианта, список допустимых ответов и замечания прямо из упражнения. Словарь продолжает проходить вычитку.</p></div><div class="card news-card"><p class="sub">Версия 1.6.0</p><h3>Словарный тренажёр</h3><p>Практика по темам, работа над ошибками и статистика по каждому слову. Прежние данные сохранены.</p></div><div class="card news-card"><p class="sub">Версия 1.5.0</p><h3>Личный маршрут и практика фраз</h3><p>Подборки слов, цель на день, упражнения по разговорнику и статистика за неделю.</p></div><div class="card news-card"><p class="sub">Версия 1.4.0 · 20 декабря 2026</p><h3>Учёба с героями</h3><p>Новый главный экран, интервальное повторение, серия занятий и четыре персонажа. Словарь и уроки сохранены.</p></div><div class="card news-card"><p class="sub">Версия 1.3.1 · 19 декабря 2026</p><h3>Связь и новости проекта</h3><p>Добавлена ссылка на официальный информационный канал проекта. Материалы, задания дня и достижения сохранены.</p><p class="sub">Версия 1.2: слово дня, ежедневная практика, достижения и мобильное меню.</p><div class="actionline"><a class="secondary" href="../#news">Официальный сайт</a><a class="secondary" href="#progress">Резервная копия прогресса</a></div></div>'+
  '<div class="card news-card"><h3>Официальный Telegram-канал</h3><p>Новости, обновления, реклама и сотрудничество</p><div class="actionline"><a class="primary" href="https://t.me/AlanHalqapp" target="_blank" rel="noopener noreferrer">@AlanHalqapp</a></div></div>'+
  '<div class="card"><h3>Обратная связь</h3><p>Опиши замечание или идею. Не указывай имя, контакты, адрес и другие личные данные. Файл можно скачать и передать доверенному редактору. Автоматическая отправка разработчику не подключена.</p><form id="feedback-form" class="feedback-form"><label for="feedback-topic">Тема</label><select class="search" id="feedback-topic"><option>Предложение</option><option>Ошибка в приложении</option><option>Замечание к материалам</option></select><label for="feedback-text">Сообщение (до 1000 символов)</label><textarea class="search" id="feedback-text" maxlength="1000" rows="5" required placeholder="Например, какую функцию улучшить"></textarea><div class="actionline"><button class="primary" type="submit">Скачать отзыв</button><button class="secondary" type="reset">Очистить</button></div><p id="feedback-status" class="sub" role="status"></p></form><p><a class="secondary" href="#dictionary">Предложить исправление слова</a></p></div>';
  $('feedback-form').onsubmit=e=>{e.preventDefault();const report=feedbackReport($('feedback-topic').value,$('feedback-text').value);if(!report){$('feedback-status').textContent='Напиши сообщение до 1000 символов.';return}const b=new Blob([JSON.stringify(report,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='alan-halk-feedback.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);$('feedback-status').textContent='Файл подготовлен к скачиванию. Отзыв не отправлен автоматически.'};
  $('feedback-form').onreset=()=>{$('feedback-status').textContent=''};
 }
-function aboutView(){ $('view').innerHTML=heading('О приложении','Алан халкъ · версия '+APP_VERSION)+`<div class="card"><h3>Язык, история и культура</h3><p>Образовательный проект о карачаево-балкарском языке и наследии. Бесплатная версия 1.7.1. Учебные материалы остаются на этапе языковой вычитки.</p><p>Словарь и уроки требуют вычитки носителем. Исторические материалы содержат ссылки на источники, а сказания представлены как эпос, не документальная история.</p><p>Переключатель КБ переводит часть интерфейса; полноценная локализация ещё готовится.</p></div><div class="card"><h3>Данные и конфиденциальность</h3><p>Учебный прогресс, избранное и замечания сохраняются в браузере на устройстве. Приложение не отправляет их разработчику. Очистка данных браузера может удалить прогресс. За доступ к сайту отвечает платформа размещения.</p><p>Не добавляй личные данные в замечания. Их можно скачать и передать редактору по своему выбору.</p><div class="actionline"><a class="secondary" href="#progress">Резервная копия</a><a class="secondary" href="#dictionary">Словарь и замечания</a></div></div><div class="card"><h3>Что работает</h3><p>Словарь из ${data.length} записей, ${lessons.length} уроков, ${grammarModules.length} модулей грамматики, переводчик по словарю, история, культура, эпос и игры. Установка доступна через браузер.</p><p>Озвучка, облачная синхронизация и публикация в магазинах приложений пока не подключены.</p><a class="secondary" href="#install">Как установить</a></div>`+textSettings()+sources; }
+function aboutView(){ $('view').innerHTML=heading('О приложении','Алан халкъ · версия '+APP_VERSION)+`<div class="card"><h3>Язык, история и культура</h3><p>Образовательный проект о карачаево-балкарском языке и наследии. Бесплатная версия 2.0.0. Учебные материалы остаются на этапе языковой вычитки.</p><p>Словарь и уроки требуют вычитки носителем. Исторические материалы содержат ссылки на источники, а сказания представлены как эпос, не документальная история.</p><p>Русский, турецкий и английский интерфейсы; КБ — частичный перевод. Русский остаётся языком учебных переводов.</p></div><div class="card"><h3>Данные и конфиденциальность</h3><p>Учебный прогресс, избранное и замечания сохраняются в браузере на устройстве. Приложение не отправляет их разработчику. Очистка данных браузера может удалить прогресс. За доступ к сайту отвечает платформа размещения.</p><p>Не добавляй личные данные в замечания. Их можно скачать и передать редактору по своему выбору.</p><div class="actionline"><a class="secondary" href="#progress">Резервная копия</a><a class="secondary" href="#dictionary">Словарь и замечания</a></div></div><div class="card"><h3>Что работает</h3><p>Словарь из ${data.length} записей, ${lessons.length} уроков, ${grammarModules.length} модулей грамматики, переводчик по словарю, история, культура, эпос и игры. Установка доступна через браузер.</p><p>Озвучка, облачная синхронизация и публикация в магазинах приложений пока не подключены.</p><a class="secondary" href="#install">Как установить</a></div>`+textSettings()+sources; }
 function resetProgress(){if(confirm('Сбросить локальный прогресс?')){state={...defaultState,dailyDays:[],studyDays:[],reviewSchedule:{},wordSets:[],activity:{},wordStats:{},lessonDrafts:{},completed:[],favorites:[],review:[],read:[],corrections:[...state.corrections],editorQueue:[...state.editorQueue],reviewedWords:[...state.reviewedWords]};save();progress()}}
 // v1.4: progressive repetition, consistent local dates and non-destructive migration.
 const REVIEW_INTERVALS=[1,3,7,14,30];
@@ -565,8 +1008,10 @@ function startTrainer16(){const pool=trainerPool();trainerStartPool(pool.slice(0
 function startTrainerWord(i){if(Number.isInteger(i)&&data[i])trainerStartPool([i])}
 nav.splice(nav.findIndex(n=>n[0]==='review')+1,0,['trainer','↻','Тренажёр слов','Тренажёр слов']);
 
-$('lang').onclick=()=>{state.lang=state.lang==='ru'?'kb':'ru';save();render();if(state.lang==='kb'){$('modalbody').innerHTML='<h2>Интерфейс на родном языке</h2><p>Пока переведены отдельные пункты меню и кнопки. Переводы — черновики для проверки носителем.</p>';$('modal').showModal()}};
-$('xp').onclick=()=>location.hash='progress';window.addEventListener('hashchange',render);render();if('serviceWorker' in navigator) setupAppUpdates();
+nav.splice(1,0,['roots','◇','Мои корни','Мои корни']);
+if(typeof URLSearchParams==='function'&&typeof location.search==='string'){const requested=new URLSearchParams(location.search).get('ui');if(['ru','tr','en'].includes(requested)){state.lang=requested;save();if(typeof window.history?.replaceState==='function'){const u=new URL(window.location.href);u.searchParams.delete('ui');window.history.replaceState(null,'',u.href)}}}
+$('lang').onclick=languageMenu;
+$('xp').onclick=()=>location.hash='progress';window.addEventListener('hashchange',render);render();setupInternationalUI();if('serviceWorker' in navigator) setupAppUpdates();
 function setupAppUpdates(){
  const sw=navigator.serviceWorker;
  let applying=false, reloadReady=false, hadController=!!sw.controller;
