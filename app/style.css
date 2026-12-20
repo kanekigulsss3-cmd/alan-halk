@@ -136,3 +136,33 @@ button:not(:disabled):active,.primary:active,.secondary:active{transform:scale(.
 @media(max-width:360px){.hero14 .herotext{max-width:72%;padding-left:14px;padding-right:8px}.hero-guide{width:29%;right:0}}
 /* v1.5 learning route and phrasebook exercises */
 .plan15{margin:14px 0;border-color:#85704a;background:linear-gradient(125deg,#142c40,#102235)}.plan15-head,.plan15-next{display:flex;align-items:center;justify-content:space-between;gap:12px}.plan15-head h3,.plan15-next p{margin:0}.plan15-head p{margin:5px 0}.plan15 .bar{margin:12px 0}.plan15-next b{color:var(--gold)}.plan15-next .primary,.plan15-head .secondary{flex-shrink:0}.activity15{margin:14px 0}.activity15-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.activity15-summary>div{background:#10263b;border-radius:10px;padding:13px 10px}.activity15-summary strong,.activity15-summary span{display:block}.activity15-summary strong{font-size:clamp(1.15rem,4vw,1.8rem);color:var(--gold)}.activity15-summary span{font-size:.8rem;color:var(--muted)}.activity15-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;min-height:110px;margin-top:16px}.activity15-day{display:grid;justify-items:center;gap:5px;font-size:.8rem}.activity15-day>span{display:block;width:min(35px,90%);border-radius:5px;background:var(--gold)}.activity15-day small{color:var(--muted)}.set-create label{display:block;margin-bottom:8px}.phrase15{display:grid;gap:14px}.phrase15 .quizword{margin:10px 0;overflow-wrap:anywhere}.phrase15-answer,.phrase15-tokens{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:54px}.phrase15-answer{border:1px dashed #9b8355;border-radius:12px;padding:10px;background:#0d2032}.phrase15 .level{min-height:44px}.phrase15-tokens button:disabled{opacity:.28}.phrase15>.secondary,.phrase15>.primary{justify-self:start}.phrase15 .options{display:grid;gap:8px}.plan15 a,.plan15 button,.phrase15 button{transition:background .16s ease,border-color .16s ease,transform .15s ease}.plan15 button:active,.phrase15 button:active{transform:translateY(1px)}@media(max-width:420px){.plan15-head,.plan15-next{gap:7px}.plan15 .primary,.plan15 .secondary{padding:10px 12px}.activity15-summary>div{padding:10px 6px}.activity15-summary span{font-size:.72rem}.dict-actions button{min-width:36px}.phrase15 .quizword{font-size:clamp(1.3rem,5vw,1.9rem)}}@media(prefers-reduced-motion:reduce){.plan15 a,.plan15 button,.phrase15 button{transition:none!important}}
+
+/* 1.6 — focused vocabulary practice */
+.trainer16-home,.trainer16-progress,.trainer16-controls{border-color:rgba(228,190,114,.34)}
+.trainer16-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.trainer16-head h3{margin:0 0 4px}
+.trainer16-head .sub{margin:0}
+.trainer16-head>strong{color:var(--gold,#e4be72);font-size:1.15rem;white-space:nowrap}
+.trainer16-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.trainer16-stats>div{display:grid;gap:4px;padding:12px 8px;background:rgba(7,19,30,.4);border:1px solid rgba(133,160,182,.18);border-radius:11px;min-width:0}
+.trainer16-stats strong{font-size:1.35rem;color:#e4be72;font-variant-numeric:tabular-nums}
+.trainer16-stats span{font-size:.77rem;line-height:1.2;color:#b9c9d6;overflow-wrap:anywhere}
+.trainer16-controls{display:flex;flex-direction:column;gap:12px}
+.trainer16-controls label{font-weight:600;margin:0}
+.trainer16-controls .search{max-width:100%;margin:0}
+.trainer16-filters{display:flex;flex-wrap:wrap;gap:8px}
+.trainer16-filters .level small{opacity:.82;margin-left:4px;font-variant-numeric:tabular-nums}
+.trainer16-list{padding-top:4px;padding-bottom:4px}
+.trainer16-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid rgba(133,160,182,.2)}
+.trainer16-row:last-child{border-bottom:0}
+.trainer16-row>div:first-child{min-width:0;overflow-wrap:anywhere}
+.trainer16-row b{font-size:1.04rem;color:#f0d39a}
+.trainer16-row p{margin:3px 0;color:#e2e7ec}
+.trainer16-row small{color:#aabfce;font-size:.78rem}
+.trainer16-meta{display:grid;justify-items:end;gap:5px;text-align:right;flex-shrink:0;max-width:47%}
+.trainer16-meta button{padding:7px 11px;min-width:76px}
+.trainer16-tag{font-size:.72rem;line-height:1.2;border-radius:20px;padding:4px 8px;background:#1a3044;color:#c3d4e4;white-space:normal}
+.trainer16-tag.errors{background:#45312e;color:#ffd2bd}
+.trainer16-tag.learning{background:#3e3726;color:#f1d9a0}
+.trainer16-tag.solid{background:#234235;color:#b9e8ca}
+@media(max-width:370px){.trainer16-stats>div{padding:9px 5px}.trainer16-stats span{font-size:.68rem}.trainer16-row{gap:7px}.trainer16-meta{max-width:48%}}
