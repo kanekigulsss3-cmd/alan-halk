@@ -19,8 +19,10 @@ jobs:
           npx playwright install --with-deps chromium webkit
       - name: Mobile Chromium and WebKit
         run: |
+          python3 tools/build-preview.py .preview-v31
           python3 -m http.server 8766 --bind 127.0.0.1 >/tmp/alan-http.log 2>&1 &
           trap 'kill $! 2>/dev/null || true' EXIT
           for i in {1..20}; do curl -fsS http://127.0.0.1:8766/app/ >/dev/null && break; sleep 1; done
           node tests/mobile-v31.cjs
           ALAN_BROWSER=webkit node tests/mobile-v31.cjs
+          node tests/preview-v31.cjs

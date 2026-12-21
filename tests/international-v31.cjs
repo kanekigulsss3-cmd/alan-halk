@@ -41,4 +41,15 @@ for(const locale of ['tr','en']){
  run('aboutView()');assert.ok(get('view').innerHTML.includes('3.1.0'));assert.ok(!get('view').innerHTML.includes('3.0.0'));
  run('dailyCardHTML("2026-12-21")');assert.ok(run('INTERNATIONAL_GLOSSES.has(dailyWordIndex("2026-12-21"))||dailyCardHTML("2026-12-21").includes("(RU)")'));
 }
+// Review only existing Russian glosses; keep native entries, lesson IDs and grades stable.
+run('setUILanguage("en")');assert.equal(run('rootGloss(12)'), 'house / home');
+for(const [query,id] of [['house',12],['home',12],['İYİ',9],['SICAK',132],['KÖPEK',17],['GÖL',8],['GÜÇLÜ ADAM',1500]]){
+ run('dictionaryQuery='+JSON.stringify(query)+';dictionaryFilter="Все"');
+ assert.ok(run('dictionaryRows().some(r=>r.i==='+id+')'),query);
+}
+for(const locale of ['ru','tr','en']){
+ run('setUILanguage('+JSON.stringify(locale)+');rootsModuleView(5)');
+ assert.equal((get('view').innerHTML.match(/word-context/g)||[]).length,2);
+ assert.ok(run('ROOT_MODULES[5].ids.join(",")==="6,19,20,21"'));
+}
 console.log('PASS: 1501 stable entries, Tulpar search and note in 3 locales, 62 draft glosses, 264 forward/reverse answers, mistakes and next lesson, backup and daily rotation');

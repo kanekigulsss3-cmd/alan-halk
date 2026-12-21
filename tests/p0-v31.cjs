@@ -52,7 +52,7 @@ for(const locale of ['ru','tr','en']){
  }
 }
 assert.equal(c.run('state.rootsCompleted.length'),11);
-c.run('setUILanguage("en");startRootsQuiz(10,true)');assert.ok(c.get('view').innerHTML.includes('Choose the heritage-language word'));assert.ok(c.run('rootSession.reverse'));c.run('for(let j=0;j<4;j++){answerRoots(rootSession.questions[j]);nextRootsQuestion()}');
+c.run('setUILanguage("en");startRootsQuiz(10,true)');assert.ok(c.get('view').innerHTML.includes('Choose the word in Karachay-Balkar'));assert.ok(c.run('rootSession.reverse'));c.run('for(let j=0;j<4;j++){answerRoots(rootSession.questions[j]);nextRootsQuestion()}');
 for(const [query,id] of [['mountain',1],['dağ',1],['bread',13],['ekmek',13]]){c.run('dictionaryQuery='+JSON.stringify(query)+';dictionaryFilter="Все"');assert.ok(c.run('dictionaryRows().some(x=>x.i==='+id+')'))}
 for(const [word,alias] of [['джол','зол'],['юч','юц'],['джаз','жаз'],['ачы','ацы'],['иги','ахшы'],['китаб','китап']])for(const mode of ['both','karachay','balkar']){
  c.run('state.dialectPreference='+JSON.stringify(mode));
