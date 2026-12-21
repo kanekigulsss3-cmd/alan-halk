@@ -1,0 +1,15 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const dir=path.join(__dirname,'../app'),source=fs.readFileSync(path.join(dir,'content.js'),'utf8')+'\n'+fs.readFileSync(path.join(dir,'app.js'),'utf8');
+let stored=JSON.stringify({xp:75,completed:[0],favorites:[1,2],review:[3],level:'Начинающий',lang:'ru',dailyDays:['2026-12-17','2026-12-18','2026-12-19']});
+const nodes=new Map(),get=id=>{if(!nodes.has(id))nodes.set(id,{innerHTML:'',textContent:'',disabled:false,value:'',classList:{add(){},toggle(){}},addEventListener(){},showModal(){},close(){},setAttribute(){}});return nodes.get(id)};
+function setup(){let ctx=vm.createContext({document:{getElementById:get,querySelectorAll:()=>[]},localStorage:{getItem:()=>stored,setItem:(k,v)=>stored=v},location:{hash:'#home'},window:{addEventListener(){},scrollTo(){}},navigator:{},Math,console});vm.runInContext(source,ctx);return s=>vm.runInContext(s,ctx)}
+let run=setup();assert.match(run('APP_VERSION'),/^3\.1\.\d+$/);assert.equal(run('state.xp'),75);assert.equal(run('state.studyDays.length'),3);assert.equal(run("streakStats('2026-12-20').current"),3);assert.equal(run("streakStats('2026-12-21').current"),0);
+assert.equal(run("streakStats('2026-12-21').longest"),3);assert.match(get('view').innerHTML,/characters\/azamat.webp/);for(const n of ['azamat','ismail','fatima','murat'])assert.ok(fs.existsSync(path.join(dir,'characters',n+'.webp')));
+assert.ok(run('dueWords().includes(3)'));run("recordReview(7,true,'2026-12-20')");assert.equal(run("state.reviewSchedule[7].due-dayNumber('2026-12-20')"),1);
+run("recordReview(7,true,'2026-12-20')");assert.equal(run('state.reviewSchedule[7].stage'),1);run("recordReview(7,true,'2026-12-21')");assert.equal(run('state.reviewSchedule[7].stage'),2);assert.equal(run("state.reviewSchedule[7].due-dayNumber('2026-12-21')"),3);
+run("recordReview(7,false,'2026-12-21')");assert.equal(run('state.reviewSchedule[7].stage'),0);assert.ok(run("dueWords('2026-12-21').includes(7)"));
+run("location.hash='#review';render();startSmartReview();while(flash.pos<flash.pool.length){revealFlash();rateFlash(true)}");assert.match(get('view').innerHTML,/Повторение завершено/);assert.ok(run('state.studyDays.includes(dayKey())'));assert.ok(run('!state.review.includes(3)'));
+run('save()');run=setup();assert.ok(run('state.studyDays.includes(dayKey())&&state.xp===75&&state.completed.includes(0)&&state.favorites.includes(1)'));
+run("let old=parseProgressBackup(JSON.stringify({xp:100,completed:[1],dailyDays:['2026-12-16']}));let combined=mergeProgressBackup(old)");assert.ok(run('combined.studyDays.includes("2026-12-16")&&combined.completed.includes(0)&&combined.completed.includes(1)&&Object.keys(combined.reviewSchedule).length>0'));
+assert.equal(run("Object.keys(cleanSchedule({'999999':{stage:1,due:20000,updated:10},'1':{stage:99,due:20000,updated:10}})).length"),0);
+console.log('PASS: v1.4 legacy migration, 4 characters, streak/date gap, interval progression, repeat error, smart cards, reload, backup and schedule validation');

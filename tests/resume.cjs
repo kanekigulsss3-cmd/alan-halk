@@ -1,0 +1,15 @@
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const dir=path.join(__dirname,'../app'),source=fs.readFileSync(path.join(dir,'content.js'),'utf8')+'\n'+fs.readFileSync(path.join(dir,'app.js'),'utf8');
+const storage={'alan-progress':JSON.stringify({xp:13,completed:[0],favorites:[71],level:'Начинающий',lang:'ru'})};
+function launch(){const nodes=new Map(),get=id=>{if(!nodes.has(id))nodes.set(id,{innerHTML:'',textContent:'',disabled:false,value:'',classList:{add(){},toggle(){}},addEventListener(){},showModal(){},close(){}});return nodes.get(id)};const ctx=vm.createContext({document:{getElementById:get,querySelectorAll:()=>[]},localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v},location:{hash:'#home'},window:{addEventListener(){},scrollTo(){}},navigator:{},Math,console,confirm:()=>true});vm.runInContext(source,ctx);return code=>vm.runInContext(code,ctx)}
+const assert=(x,msg)=>{if(!x)throw Error(msg)};
+let run=launch();run('startLesson(1);checkQuiz(quiz.questions[0].choices.indexOf(quiz.questions[0].correct));');
+assert(run('state.lessonDrafts[1].answers.length===1&&state.totalAnswers===1'),'persist before next');run('checkQuiz(0);');assert(run('state.totalAnswers===1'),'double answer guard');
+run=launch();assert(run('state.xp===13&&state.completed.includes(0)&&state.favorites.includes(71)&&recentDraftId()===1'),'reload old progress and draft');assert(run("$('view').innerHTML.includes('Отвечено 1 из 4')"),'home shows pending');
+run('continueCourse()');assert(run('quiz.id===1&&quiz.pos===1&&quiz.correct===1&&state.totalAnswers===1'),'resume exact next question');run('checkQuiz(quiz.questions[1].choices.findIndex(x=>x!==quiz.questions[1].correct));');
+run=launch();run('continueCourse()');assert(run('quiz.pos===2&&quiz.correct===1&&quiz.missed.length===1&&state.totalAnswers===2'),'recover incorrect answer and missed list');
+run("$('answer').value=quiz.questions[quiz.pos].correct;checkTyped();nextQuiz();checkQuiz(quiz.questions[quiz.pos].choices.indexOf(quiz.questions[quiz.pos].correct));");assert(run('state.lessonDrafts[1].answers.length===4'),'last response saved');
+run=launch();run('continueCourse()');assert(run('quiz.finished&&state.xp===19&&state.attempts===1&&state.totalAnswers===4&&!draftFor(1)'), 'finish final answer exactly once after reload');run('nextQuiz();completeQuiz()');assert(run('state.xp===19&&state.attempts===1'),'no duplicate completion');
+run('startLesson(2);checkQuiz(quiz.questions[0].choices.indexOf(quiz.questions[0].correct));startLesson(3);checkQuiz(quiz.questions[0].choices.indexOf(quiz.questions[0].correct));');assert(run('draftFor(2)&&draftFor(3)'),'independent drafts');run('restartLesson(2)');assert(run('!draftFor(2)&&draftFor(3)&&quiz.pos===0'),'restart only one draft');
+run('state.lessonDrafts[3].signature="invalid";save();');run=launch();assert(run('!draftFor(3)&&state.xp===19'),'invalid draft rejected without resetting other progress');
+console.log('PASS: reload recovery, correct and wrong answers, final-answer completion, duplicate guard, independent drafts, restart, migration');

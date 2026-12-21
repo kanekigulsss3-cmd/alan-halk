@@ -1,0 +1,22 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+const base=process.env.ALAN_TEST_URL||'http://127.0.0.1:8766/app/';
+(async()=>{
+ const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
+ try{
+ for(const width of [320,360,390,430,768,1366]){
+  const context=await browser.newContext({viewport:{width,height:800},reducedMotion:'reduce'}),page=await context.newPage();
+  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+  await page.goto(base);await page.waitForFunction(()=>typeof setUILanguage==='function');
+  for(const locale of ['ru','tr','en']){
+   await page.evaluate(l=>setUILanguage(l),locale);
+   for(const route of ['home','language','dictionary','roots','roots/10','progress','games','install']){
+    await page.evaluate(r=>{location.hash=r;render()},route);
+    await page.waitForFunction(()=>document.querySelector('#view')?.textContent?.trim().length>0);
+    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);
+    assert.ok(!overflow,width+' '+locale+' '+route+' horizontal overflow');
+   }
+  }
+  assert.deepEqual(errors,[]);await context.close();console.log('PASS '+width+'px');
+ }
+ }finally{await browser.close()}
+})().catch(err=>{console.error(err);process.exit(1)});

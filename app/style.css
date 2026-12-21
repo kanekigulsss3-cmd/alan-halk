@@ -219,3 +219,25 @@ html[lang=tr] .navlink,html[lang=en] .navlink{white-space:normal}
 .history-cover h2{font-size:clamp(1.4rem,3vw,2.1rem);margin:0 0 8px}.history-cover p{max-width:48ch;color:#d4dce6;margin:0 0 15px}.history-cover strong{color:#eac67e}.history-emblem{font-size:clamp(2rem,6vw,4rem);color:#eac67e}
 .history-controls{display:grid;gap:12px;margin:16px 0}.history-controls .filterrow{margin:0;flex-wrap:wrap}.history-controls>.secondary{justify-self:start}.history-tags{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.evidence-tag{font-size:.76rem;padding:5px 9px;border:1px solid #719aab66;border-radius:999px;color:#c5dbe2}.history-article{overflow-wrap:anywhere}.history-source{border-top:1px solid #719aab30;margin-top:16px;padding-top:12px}.history-source small{display:block;color:#a6b8c5;margin-bottom:7px}.guided-study{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.guided-study-card{text-align:left;display:flex;flex-direction:column;gap:8px;cursor:pointer;color:inherit;min-height:95px}.guided-study-card strong{color:#eac67e;font-size:1rem}.guided-study-card span{font-size:.8rem;color:#a6b8c5}.guided-study-card:hover{border-color:#eac67e}.history-controls button[aria-pressed=true]{border-color:#eac67e}
 @media(max-width:600px){.history-cover{min-height:145px;padding:18px}.history-emblem{display:none}.guided-study{grid-template-columns:1fr}.guided-study-card{min-height:76px}.history-controls .filterrow button{flex:1 1 auto}}
+
+/* 3.1 P0: responsive safety with long localized labels. */
+@media(max-width:780px){
+  .root-module,.root-word,.root-option,.root-module>div,.card,.wordrow,.dictrow>div {min-width:0;overflow-wrap:anywhere}
+  .root-module h3,.root-module p,.root-word span,.root-option {white-space:normal;overflow-wrap:anywhere;word-break:normal}
+  .root-option,.root-module,.actionline>button,.actionline>a,.quick-actions>button,.quick-actions>a,.dict-actions>button {min-height:44px}
+  .root-word {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .actionline,.quick-actions,.filterrow {flex-wrap:wrap}
+  .actionline>* ,.quick-actions>* {max-width:100%;white-space:normal}
+  .bottom .navlink{min-width:0;overflow-wrap:anywhere;white-space:normal;line-height:1.15}
+  .guide-banner>div,.header-right,.sectionhead>*{min-width:0}
+  .sectionhead{flex-wrap:wrap}
+}
+@media(max-width:360px){
+  .root-module{gap:7px;padding:10px}
+  .root-module-icon{flex-shrink:0}
+  .root-quiz .choices{grid-template-columns:minmax(0,1fr)}
+  .dict-actions{flex-wrap:wrap}
+  .dictrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .dict-actions{grid-column:1/-1}
+  .hero14 h1{overflow-wrap:anywhere}
+}
