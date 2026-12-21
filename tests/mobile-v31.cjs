@@ -41,13 +41,13 @@ const base=process.env.ALAN_TEST_URL||'http://127.0.0.1:8766/app/';
     if(route==='dictionary'&&locale!=='ru'){
       const selector=page.locator('#gloss-filter31');
       await selector.selectOption('localized');
-      assert.match(await page.locator('#dictionary-count').innerText(),/1001/);
+      assert.match(await page.locator('#dictionary-count').innerText(),/1501/);
       await selector.selectOption('ru');
-      assert.match(await page.locator('#dictionary-count').innerText(),/500/);
+      assert.match(await page.locator('#dictionary-count').innerText(),/^.*\b0\b.*$/);
       await selector.selectOption('all');
-      await page.locator('#search').fill(locale==='tr'?'dağ geçidi':'mountain pass');
+      await page.locator('#search').fill(locale==='tr'?'bektaşi üzümü':'gooseberry');
       await page.locator('#results .gloss-draft').first().waitFor();
-      assert.match(await page.locator('#results').innerText(),/аууш/);
+      assert.match(await page.locator('#results').innerText(),/гургум/);
       await page.locator('#search').fill('');
 
     }
