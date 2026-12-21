@@ -26,6 +26,7 @@ expectedData[9]=['иги','хороший'];
 expectedData[15]=['китаб','книга'];
 expectedData[100]=['агъач','дерево / древесина / деревянный предмет'];
 expectedData[700]=['чегет','лес / горный лес'];
+expectedData.push(['тулпар','храбрый человек / сильный человек / крепкий человек / силач']);
 assert.deepEqual(JSON.parse(c.run('JSON.stringify(data)')),expectedData);
 assert.deepEqual(expectedData[274],['терек','дерево']);
 assert.deepEqual(JSON.parse(c.run('JSON.stringify(lessons.map((_,i)=>lessonSignature(i)))')),

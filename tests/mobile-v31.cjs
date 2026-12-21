@@ -21,6 +21,18 @@ const base=process.env.ALAN_TEST_URL||'http://127.0.0.1:8766/app/';
       await page.locator('#view a[href="#roots"]').first().waitFor();
       await page.evaluate(()=>{location.hash='home';render()});
     }
+    if(route==='dictionary'){
+      await page.locator('#search').fill('тулпар');
+      await page.locator('.word-context').waitFor();
+      assert.equal(await page.locator('#results .dictrow').count(),1);
+      await page.locator('#search').fill('');
+    }
+    if(route==='roots/10'){
+      await page.locator('#view button.primary').first().click();
+      assert.equal(await page.locator('.root-option').count(),4);
+      await page.evaluate(()=>answerRoots(rootSession.questions[rootSession.pos]));
+      await page.locator('.root-feedback').waitFor();
+    }
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);
     assert.ok(!overflow,width+' '+locale+' '+route+' horizontal overflow');
    }

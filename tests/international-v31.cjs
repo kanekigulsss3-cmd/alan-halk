@@ -1,0 +1,38 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const dir=path.join(__dirname,'../app'),read=f=>fs.readFileSync(path.join(dir,f),'utf8');
+const nodes=new Map(),get=id=>{if(!nodes.has(id))nodes.set(id,{innerHTML:'',textContent:'',disabled:false,value:'',classList:{add(){},toggle(){}},addEventListener(){},showModal(){},close(){},focus(){}});return nodes.get(id)};
+const storage=new Map([['alan-progress',JSON.stringify({xp:75,completed:[0,6],favorites:[1,1499],review:[31],lang:'ru',dialectPreference:'balkar',rootsCompleted:[0,2]})]]);
+function create(){
+const ctx=vm.createContext({document:{getElementById:get,querySelectorAll:()=>[]},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},location:{hash:'#roots'},window:{addEventListener(){},scrollTo(){}},navigator:{},Math,console});
+vm.runInContext(['content.js','locales-content.js','app.js'].map(read).join('\n'),ctx);return s=>vm.runInContext(s,ctx)}
+let run=create();
+assert.equal(run('data.length'),1501);assert.equal(run('TULPAR_ID'),1500);assert.equal(run('lessons.length'),166);assert.equal(run('INTERNATIONAL_GLOSSES.size'),62);
+assert.ok(run('data[1500][0]==="тулпар"&&categories[1500]==="Сохраняем наследие"'));
+assert.ok(run('translateWord("силач",1).includes("тулпар")'));
+const localized=[['ru','тулпар','силач','Слова для повторения','Следующее занятие'],['tr','tulpar','güçlü adam','Tekrar edilecek kelimeler','Sonraki ders'],['en','strongman','strongman','Words to review','Next lesson']];
+for(const [locale,query,gloss,missed,next] of localized){
+ run('setUILanguage('+JSON.stringify(locale)+');dictionaryQuery='+JSON.stringify(query)+';dictionaryFilter="Все";dictionary()');
+ assert.ok(run('dictionaryRows().some(r=>r.i===1500)'));assert.ok(get('results').innerHTML.includes(gloss));assert.match(get('results').innerHTML,/word-context/);
+ run('location.hash="#roots";rootsView()');assert.match(get('view').innerHTML,/roots-continue/);
+ run('startRootsQuiz(1,true);answerRoots(ROOT_MODULES[1].ids.find(i=>i!==rootSession.questions[0]));nextRootsQuestion();for(let j=1;j<4;j++){answerRoots(rootSession.questions[j]);nextRootsQuestion()}');
+ assert.match(get('view').innerHTML,/3 \/ 4/);assert.ok(get('view').innerHTML.includes(missed));assert.ok(!run('state.rootsCompleted.includes(1)'));
+ // Both directions for all 11 modules in all languages, including correct and repeat attempts.
+ for(const reverse of [false,true])for(let i=0;i<11;i++){
+  run('startRootsQuiz('+i+','+reverse+');for(let j=0;j<4;j++){answerRoots(rootSession.questions[j]);nextRootsQuestion()}');
+  assert.match(get('view').innerHTML,/4 \/ 4/);
+ }
+ assert.equal(run('state.rootsCompleted.length'),11);
+ // reset only the test's root state for next locale to exercise the incomplete flow
+ run('state.rootsCompleted=[0,2];save()');
+}
+run('state.rootsCompleted=[0,2];setUILanguage("en");startRootsQuiz(1);for(let j=0;j<4;j++){answerRoots(rootSession.questions[j]);nextRootsQuestion()}');
+assert.ok(get('view').innerHTML.includes('Next lesson'));assert.match(get('view').innerHTML,/#roots\/3/);
+run('state.favorites.push(1500);save()');run=create();assert.ok(run('state.favorites.includes(1500)&&state.favorites.includes(1499)&&state.completed.includes(6)&&state.xp===75'));
+assert.ok(run('parseProgressBackup(JSON.stringify({xp:75,completed:[0],favorites:[1499,1500]})).favorites.includes(1500)'));
+assert.ok(run('dailyWordIndex("2026-12-21")===(((dayNumber("2026-12-21")*307)%1500)+1500)%1500'));
+assert.ok(run('dailyPool("2026-12-21").every(i=>i<1500)'));
+for(const locale of ['tr','en']){
+ run('setUILanguage('+JSON.stringify(locale)+')');
+ for(const term of ['Историческая библиотека','Название, событие, источник','Поиск по истории','Только непрочитанные','Добавить слово дня в избранное','Где ты?','Приветствие','Что это?','Цель дня','Например, Слова на каждый день','Сохраняем наследие'])assert.notEqual(run('translateUI('+JSON.stringify(term)+')'),term);
+}
+console.log('PASS: 1501 stable entries, Tulpar search and note in 3 locales, 62 draft glosses, 264 forward/reverse answers, mistakes and next lesson, backup and daily rotation');
