@@ -88,6 +88,30 @@ const base=process.env.ALAN_TEST_URL||'http://127.0.0.1:8766/app/';
     await page.reload();await page.waitForFunction(()=>typeof setUILanguage==='function');
     assert.equal(await page.evaluate(()=>state.xp),75);await context.setOffline(false);
   }
+  if(width===390){
+   for(const [locale,wrong,correct,saved,result,review] of [
+    ['ru','Верный ответ:','Правильно!','Ответ сохранён.','Ты ответил правильно на 3 из 4 вопросов.','Разбор ошибок'],
+    ['tr','Doğru cevap:','Doğru!','Cevap kaydedildi.','4 sorudan 3 tanesini doğru cevapladın.','Hata incelemesi'],
+    ['en','Correct answer:','Correct!','Answer saved.','You answered 3 of 4 questions correctly.','Review mistakes']
+   ]){
+    await page.evaluate(l=>{setUILanguage(l);delete state.lessonDrafts[0];save();history.replaceState(null,'','#language');startLesson(0)},locale);
+    if(locale!=='ru')await page.locator('.quiz-draft-notice').waitFor();
+    const xp=await page.evaluate(()=>state.xp);
+    await page.locator('.option').nth(await page.evaluate(()=>quiz.questions[0].choices.findIndex(c=>c!==quiz.questions[0].correct))).click();
+    const feedback=await page.locator('#feedback').innerText();assert.ok(feedback.startsWith(wrong)&&feedback.endsWith(saved),locale+' '+feedback);
+    await page.reload();await page.waitForFunction(()=>typeof startLesson==='function');await page.evaluate(()=>startLesson(0));
+    assert.equal(await page.evaluate(()=>quiz.pos),1);
+    await page.locator('.option').nth(await page.evaluate(()=>quiz.questions[1].choices.indexOf(quiz.questions[1].correct))).click();
+    const second=await page.locator('#feedback').innerText();assert.ok(second.startsWith(correct)&&second.endsWith(saved),locale+' '+second);
+    await page.locator('#next').click();
+    await page.locator('#answer').fill(await page.evaluate(()=>quiz.questions[quiz.pos].correct));await page.locator('#submit-answer').click();await page.locator('#next').click();
+    await page.locator('.option').nth(await page.evaluate(()=>quiz.questions[quiz.pos].choices.indexOf(quiz.questions[quiz.pos].correct))).click();await page.locator('#next').click();
+    await page.locator('#view').getByText(result,{exact:true}).waitFor();await page.locator('#view').getByText(review,{exact:true}).waitFor();
+    assert.equal(await page.evaluate(()=>state.xp),xp+6);
+    assert.equal(await page.evaluate(()=>state.lessonDrafts[0]),undefined);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   }
+  }
   assert.deepEqual(errors,[]);await context.close();console.log('PASS '+engine+' '+width+'px (24 routes × 3 locales)');
  }
  }finally{await browser.close()}

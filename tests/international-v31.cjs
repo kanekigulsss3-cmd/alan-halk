@@ -125,5 +125,30 @@ for(const locale of ['tr','en']){
  assert.match(run('heritageReadingRound3("history")'),/heritage\/scripts.png/);
  assert.match(run('heritageReadingRound3("culture")'),/vojlok/);
 }
+// Exercise localized feedback, drafts, resumed mistakes and course results without changing scoring.
+for(const [locale,correct,wrong,saved,summary,review] of [
+ ['ru','Правильно!','Верный ответ: ','Ответ сохранён.','Ты ответил правильно на 3 из 4 вопросов.','Разбор ошибок'],
+ ['tr','Doğru!','Doğru cevap: ','Cevap kaydedildi.','4 sorudan 3 tanesini doğru cevapladın.','Разбор ошибок'],
+ ['en','Correct!','Correct answer: ','Answer saved.','You answered 3 of 4 questions correctly.','Разбор ошибок']
+]){
+ run('setUILanguage('+JSON.stringify(locale)+');delete state.lessonDrafts[0];save();startLesson(0)');
+ const initialXp=run('state.xp'),signature=run('lessonSignature(0)');
+ if(locale!=='ru')assert.match(get('view').innerHTML,/quiz-draft-notice/);
+ const qlabel=run('quizCorrectLabel(quiz.questions[0],quiz.type)');
+ run('checkQuiz(quiz.questions[0].choices.findIndex(c=>c!==quiz.questions[0].correct))');
+ assert.ok(get('feedback').textContent.startsWith(wrong+qlabel),locale+' wrong feedback');
+ assert.ok(get('feedback').textContent.endsWith(saved),locale+' saved feedback');
+ assert.equal(run('state.lessonDrafts[0].signature'),signature);
+ assert.equal(run('state.lessonDrafts[0].answers.join(\",\")'),'false');
+ // Re-enter from the persisted draft (as after a reload).
+ run=create();run('startLesson(0)');assert.equal(run('quiz.pos'),1);
+ assert.equal(run('quiz.missed.length'),1);assert.equal(run('quiz.missed[0].correct'),run('quizReviewEntry(quiz.questions[0],quiz.type).correct'));
+ run('checkQuiz(quiz.questions[1].choices.indexOf(quiz.questions[1].correct))');
+ assert.ok(get('feedback').textContent.startsWith(correct));assert.ok(get('feedback').textContent.endsWith(saved));
+ run('nextQuiz()');run('finishAnswer(true,quiz.questions[quiz.pos].correct);nextQuiz();checkQuiz(quiz.questions[quiz.pos].choices.indexOf(quiz.questions[quiz.pos].correct));nextQuiz()');
+ assert.ok(get('view').innerHTML.includes(summary),locale+' localized result');
+ assert.ok(get('view').innerHTML.includes(review));
+ assert.equal(run('state.xp'),initialXp+6);assert.equal(run('state.lessonDrafts[0]'),undefined);
+}
 assert.ok(run('state.xp>=75'));
 console.log('PASS: 1501 stable entries, Tulpar search and note in 3 locales, 1501 draft glosses, 264 forward/reverse answers, mistakes and next lesson, backup and daily rotation');
