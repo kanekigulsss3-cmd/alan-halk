@@ -46,6 +46,18 @@ const lessons=[
 ];
 const categories=['Общение','Природа','Природа','Природа','Общение','Люди','Части тела','Еда','Природа','Признаки','Люди','Люди','Дом','Еда','Еда','Общение','Животные','Животные','Животные','Части тела','Части тела','Части тела','Числа','Числа','Числа','Числа','Числа','Числа','Время','Время','Время','Природа','Признаки','Признаки','Признаки','Признаки','Признаки','Признаки','Грамматика','Грамматика','Грамматика','Грамматика','Грамматика','Грамматика','Грамматика','Грамматика','Грамматика','Грамматика','Грамматика','Грамматика','Грамматика','Грамматика','Грамматика','Грамматика','Еда','Животные'];
 for(const [title,cat,level,theory,entries] of extraGroups){let words=[];for(const entry of entries.split(';')){words.push(data.length);data.push(entry.split('|'));categories.push(cat)}lessons.push({title,desc:cat,level,theory,words})}
+// Editorial review (first 150 entries, 2026-12-21). Preserve IDs for progress and drafts.
+const legacyData=data.map(w=>[...w]);
+const reviewedCorrections=[
+ [9,['ахшы','хороший'],['иги','хороший']],
+ [15,['китап','книга'],['китаб','книга']],
+ [100,['агъач','дерево / лес'],['агъач','дерево / древесина / деревянный предмет']],
+ [700,['чегет','горный лес'],['чегет','лес / горный лес']]
+];
+for(const [id,before,after] of reviewedCorrections){
+ if(JSON.stringify(data[id])!==JSON.stringify(before))throw new Error('Review ID mismatch: '+id);
+ data[id]=[...after];
+}
 const allCategories=[...new Set(categories)].sort((a,b)=>a.localeCompare(b,'ru'));
 const variants={'джол':['жол'],'секзан':['сексен'],'джангур':['жауун'],'къарнаш':['къарындаш'],'сют баш':['къаймакъ'],'бышлакъ':['бишлакъ'],'джау':['май'],'чабакъ':['балыкъ'],'уа':['хау'],'къарт ата':['уллу ата','аппа'],'къарт ана':['уллу ана','амма'],'къарнашла':['къарындашла']};
 // Verified in Современный карачаево-балкарский язык (КБИГИ, Нальчик, 2016), ч. I, с. 9, 11.
@@ -54,6 +66,9 @@ variants['джол'].push('зол');
 variants['юч']=['юц'];
 variants['джаз']=['жаз'];
 variants['ачы']=['ацы'];
+// Former headwords remain accepted to protect existing learning and regional usage.
+variants['иги']=['ахшы'];
+variants['китаб']=['китап'];
 const dialectLabels={
  'зол':'ц/з-диалект','юц':'ц/з-диалект','ацы':'ц/з-диалект','жаз':'региональный вариант',
  'джангур':'карачаевский вариант','жауун':'балкарский вариант',
@@ -888,7 +903,7 @@ function meaningKeys(meaning){return new Set(splitMeaning(meaning).map(russianKe
 function answerKeys(value,reverse){return reverse?equivalentFormKeys(value):meaningKeys(value)}
 function makeQuestions(pool){return pool.map((j,k)=>{let typed=k%3===2,target=k%3===0?1:0,correct=data[j][target],prompt=data[j][1-target],reverse=target===0;let allowed=[...new Set(reverse?matchingForms(prompt):allMeanings(prompt))];if(!allowed.includes(correct))allowed.push(correct);let validKeys=new Set(allowed.flatMap(a=>[...answerKeys(a,reverse)])),usedKeys=new Set(answerKeys(correct,reverse)),options=[correct];let add=v=>{if(options.length>=4)return;let keys=answerKeys(v,reverse);if(!overlap(keys,validKeys)&&!overlap(keys,usedKeys)){options.push(v);for(const x of keys)usedKeys.add(x)}};for(const n of shuffle(pool.filter(n=>n!==j)))add(data[n][target]);if(options.length<4){for(let tries=0;tries<40&&options.length<4;tries++)add(data[Math.floor(Math.random()*data.length)][target]);if(options.length<4){const offset=Math.floor(Math.random()*data.length);for(let n=0;n<data.length&&options.length<4;n++)add(data[(offset+n)%data.length][target])}}return {q:prompt,correct,choices:shuffle(options),allowed,typed,reverse,wordIndex:j,context:categories[j],otherMeanings:!reverse?allowed.filter(x=>x!==correct):[]}})}
 // A draft records only completed answers, not randomized choices or typed personal text.
-function lessonSignature(i){let l=lessons[i];if(!l)return '';let raw=JSON.stringify(l.words.map(j=>[j,data[j],[data[j][0],...(legacyVariants[data[j][0]]||[])]]));let hash=2166136261;for(let k=0;k<raw.length;k++){hash^=raw.charCodeAt(k);hash=Math.imul(hash,16777619)}return (hash>>>0).toString(16)}
+function lessonSignature(i){let l=lessons[i];if(!l)return '';let raw=JSON.stringify(l.words.map(j=>[j,legacyData[j],[legacyData[j][0],...(legacyVariants[legacyData[j][0]]||[])]]));let hash=2166136261;for(let k=0;k<raw.length;k++){hash^=raw.charCodeAt(k);hash=Math.imul(hash,16777619)}return (hash>>>0).toString(16)}
 function cleanDrafts(raw){let result={};if(!raw||typeof raw!=='object'||Array.isArray(raw))return result;for(const [key,d] of Object.entries(raw)){let i=Number(key);if(!Number.isInteger(i)||String(i)!==key||!lessons[i]||!d||d.signature!==lessonSignature(i)||!Array.isArray(d.answers)||!d.answers.length||d.answers.length>lessons[i].words.length||d.answers.some(v=>typeof v!=='boolean')||!Number.isSafeInteger(d.updated)||d.updated<0)continue;result[i]={signature:d.signature,answers:[...d.answers],updated:d.updated}}return result}
 function draftFor(i){return state.lessonDrafts[i]||null}
 function recentDraftId(){let ids=Object.keys(state.lessonDrafts).map(Number);ids.sort((a,b)=>state.lessonDrafts[b].updated-state.lessonDrafts[a].updated);return ids[0]??null}

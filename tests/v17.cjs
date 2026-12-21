@@ -8,7 +8,7 @@ assert.match(run('dialectSettings()'),/Выбор языка[\s\S]*Карача�
 const dataBefore=run('JSON.stringify([data,lessons,variants])'),signature=run('lessonSignature(0)');
 for(const mode of ['both','karachay','balkar']){
  run("setDialectPreference('"+mode+"');practiceDialectVariants()");
- assert.equal(run('quiz.questions.length'),15);
+ assert.equal(run('quiz.questions.length'),17);
  assert.ok(run('quiz.questions.every(q=>forms(q.correct).every(a=>isTypedAnswerCorrect(q,a.toUpperCase()+"!"))&&!isTypedAnswerCorrect(q,"неизвестное слово"))'));
  assert.ok(run('quiz.questions.every(q=>q.typed&&q.reverse)'));
 }
@@ -19,4 +19,4 @@ run('practiceDialectVariants();quiz.questions.sort((a,b)=>a.correct==="джан�
 run('nextQuiz()');get('answer').value='неизвестное слово';run('checkTyped();reportQuizVariant()');assert.match(get('modalbody').innerHTML,/неизвестное слово/);assert.equal(run('state.corrections.length'),0);
 get('variant17-value').value='неизвестное слово';get('variant17-dialect').value='Балкарский';get('variant17-form').onsubmit({preventDefault(){}});assert.equal(run('state.corrections.length'),1);assert.equal(run('quiz.correct'),1);assert.equal(run('JSON.stringify([data,lessons,variants])'),dataBefore);
 assert.ok(run('state.completed.includes(0)&&state.favorites.includes(1)'));
-console.log('PASS: all 15 variant groups in three preference modes; exact grading, local report, preserved drafts, progress and data, persisted setting');
+console.log('PASS: all 17 variant groups in three preference modes; exact grading, local report, preserved drafts, progress and data, persisted setting');
