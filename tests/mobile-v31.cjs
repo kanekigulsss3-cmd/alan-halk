@@ -115,4 +115,4 @@ const base=process.env.ALAN_TEST_URL||'http://127.0.0.1:8766/app/';
   assert.deepEqual(errors,[]);await context.close();console.log('PASS '+engine+' '+width+'px (24 routes × 3 locales)');
  }
  }finally{await browser.close()}
-})().catch(err=>{console.error(err);process.exit(1)});
+})().then(()=>{const result=require('node:child_process').spawnSync(process.execPath,[require('node:path').join(__dirname,'local-lexicon-browser.cjs')],{stdio:'inherit'});if(result.status!==0)throw Error('Local dictionary browser checks failed')}).catch(err=>{console.error(err);process.exit(1)});

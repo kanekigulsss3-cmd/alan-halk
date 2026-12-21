@@ -1,0 +1,6 @@
+# Private dictionary source files must never be committed.
+ru-kb.json
+kb-ru.json
+private-import/
+.preview-v31/
+node_modules/

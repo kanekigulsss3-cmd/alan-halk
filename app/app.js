@@ -911,7 +911,7 @@ function setupInternationalUI(){
  if(typeof MutationObserver!=='function'||!document.body)return;
  const originals=new WeakMap(),attrs=new WeakMap();
  const allowed='button,a,h1,h2,h3,h4,label,summary,option,.sub,.note,.metric span,.stat span,.crumb,.sidefoot,.sidefoot small,.brand small,.page-controls span,.feedback,.trainer16-tag,.guide-grid p,.herotext p,.tile p,.dialect-form small,.tag,.card > p,.card ol li,.guide-banner p,.guide-banner strong,.achievement p,.achievement small,.activity15-summary span,.trainer16-stats span,.streak-number small,.dictrow small,.level-progress span,.progress-level span,.daily-action b,.daily-action p,.daily-word small,.review-overview p,.trainer16-row small,.trainer16-meta small,.course-source > p,#storage-message,footer';
- const protectedText='.quizword,.choices,.pair-grid,.pair-col,.pair-column,.root-word,.wordrow:not(.dictrow),.latin-hint,.course-source a,.heritage-grid article p,.dialogue,.review-record,.dictrow > span,.dictrow b,.dialect-form b,input,textarea';
+ const protectedText='.local-lexicon-article,.quizword,.choices,.pair-grid,.pair-col,.pair-column,.root-word,.wordrow:not(.dictrow),.latin-hint,.course-source a,.heritage-grid article p,.dialogue,.review-record,.dictrow > span,.dictrow b,.dialect-form b,input,textarea';
  function localizeNode(n){
   const el=n.parentElement;if(!el||!el.closest(allowed)||(el.closest(protectedText)&&!el.closest('.review-record button,.wordrow button')))return;
   let v=n.nodeValue;let prev=originals.get(n);if(prev&&v===prev.translated)v=prev.original;
@@ -986,9 +986,52 @@ function translationSuggestions(q,d){
  return [...translationIndex[d].keys()].map(key=>({key,score:key.startsWith(q)?0:q.length>=3&&Math.abs(q.length-key.length)<=2?editDistance(q,key):99})).filter(x=>x.score<=Math.min(2,Math.floor(q.length/3))).sort((a,b)=>a.score-b.score||a.key.length-b.key.length||a.key.localeCompare(b.key,'ru')).slice(0,6).map(x=>x.key)
 }
 let translationDir=0,translationText='',translationAlternatives=[];
+const localLexicon=typeof AlanLocalLexicon==='undefined'?null:AlanLocalLexicon.createSession(PROGRESS_KEY+'-local-lexicon-v1',(()=>{try{return globalThis.indexedDB||null}catch{return null}})());
+const localLexiconErrors=['',''];
+function localLexiconPanel(){
+ if(!localLexicon)return '';
+ const d=translationDir,name=AlanLocalLexicon.fileName(d);
+ return '<section class="card local-lexicon-panel"><h3>'+ui('Расширенный словарь (локально)','Genişletilmiş sözlük (yerel)','Extended dictionary (local)')+'</h3><p class="sub">'+ui('Загрузи свою копию словарной базы. Файл остаётся в этом браузере и не отправляется на сервер. Словарь проекта имеет приоритет; права и значения дополнительных статей ещё проверяются.','Kendi sözlük dosyanı yükle. Dosya bu tarayıcıda kalır, sunucuya gönderilmez. Proje sözlüğü önceliklidir; ek maddelerin hakları ve anlamları henüz inceleniyor.','Import your own dictionary file. It stays in this browser and is not sent to a server. The project dictionary takes priority; rights and meanings of additional entries still require review.')+'</p><label for="local-lexicon-file">'+escape(name)+'</label><input id="local-lexicon-file" type="file" accept=".json,application/json" onchange="importLocalLexicon(this.files[0])"><p id="local-lexicon-status" class="sub" role="status"></p><button id="local-lexicon-remove" class="secondary" type="button" onclick="removeLocalLexicon()" hidden>'+ui('Удалить локальную базу','Yerel sözlüğü sil','Remove local dictionary')+'</button></section>';
+}
+function showLocalLexiconStatus(d){
+ if(!localLexicon||d!==translationDir||route()!=='translator'||!$('local-lexicon-status'))return;
+ const s=localLexicon.slot(d),count=s.index?.count||0;
+ $('local-lexicon-file').disabled=s.busy||s.status==='loading';
+ $('local-lexicon-remove').hidden=!count;$('local-lexicon-remove').disabled=!!s.busy;
+ const status=s.busy||s.status==='loading'?ui('Загрузка…','Yükleniyor…','Loading…'):s.status==='ready'?ui('Статей на устройстве: ','Cihazdaki madde: ','Entries on device: ')+count:s.status==='session'?ui('Статей на эту сессию: ','Bu oturumdaki madde: ','Entries for this session: ')+count+' · '+ui('Браузер не сохранил файл.','Tarayıcı dosyayı saklamadı.','The browser could not persist the file.'):ui('Дополнительная база не подключена.','Ek sözlük bağlı değil.','No additional dictionary imported.');
+ $('local-lexicon-status').textContent=status+(localLexiconErrors[d]?' · '+localLexiconErrors[d]:'');
+}
+async function refreshLocalLexicon(){
+ if(!localLexicon)return;const d=translationDir;const pending=localLexicon.ensure(d);showLocalLexiconStatus(d);await pending;showLocalLexiconStatus(d);
+ if(d===translationDir&&route()==='translator'&&$('answer')?.innerHTML&&$('query')?.value.trim())doTranslate();
+}
+async function importLocalLexicon(file){
+ if(!localLexicon||!file)return;const d=translationDir;if(localLexicon.slot(d).busy)return;localLexiconErrors[d]='';
+ try{const task=localLexicon.importFile(d,file);await Promise.resolve();showLocalLexiconStatus(d);await task}catch{localLexiconErrors[d]=ui('Не удалось импортировать. Выбери правильный JSON-файл; прежняя база сохранена.','İçe aktarılamadı. Doğru JSON dosyasını seç; önceki sözlük korundu.','Import failed. Choose the correct JSON file; the previous dictionary was kept.')}
+ if(d===translationDir&&route()==='translator'){$('local-lexicon-file').value='';showLocalLexiconStatus(d);if($('query').value.trim())doTranslate()}
+}
+async function removeLocalLexicon(){
+ if(!localLexicon)return;const d=translationDir;if(localLexicon.slot(d).busy)return;localLexiconErrors[d]='';
+ try{const task=localLexicon.remove(d);await Promise.resolve();showLocalLexiconStatus(d);await task}catch{localLexiconErrors[d]=ui('Не удалось удалить сохранённую базу.','Saklanan sözlük silinemedi.','Could not remove the saved dictionary.')}
+ if(d===translationDir&&route()==='translator'){showLocalLexiconStatus(d);if($('query').value.trim())doTranslate()}
+}
+function localLexiconRows(rows){
+ if(!rows.length)return '';
+ return '<div class="local-lexicon-results"><h3>'+ui('Дополнительные словарные статьи','Ek sözlük maddeleri','Additional dictionary entries')+'</h3><p class="sub">'+ui('Импортированные материалы · требуют проверки','İçe aktarılan materyal · inceleme gerekli','Imported material · review required')+'</p>'+rows.map(r=>'<details class="local-lexicon-article" open><summary>'+escape(r.word)+'</summary><div class="local-lexicon-body">'+AlanLocalLexicon.articleHTML(r.translate)+'</div></details>').join('')+'</div>';
+}
+function localLexiconSegments(input,d){
+ const tokens=(String(input).normalize('NFC').match(/[\p{L}\p{M}\p{N}-]+/gu)||[]).slice(0,100),parts=[];
+ for(let i=0;i<tokens.length;){let match=null;
+  // Prefer entries from the approved learning dictionary before any external fragment.
+  for(let end=Math.min(tokens.length,i+12);end>i;end--){const text=tokens.slice(i,end).join(' '),ids=translationIndex[d].get(lookupKey(text,d));if(ids?.length){match={text,ids,extra:[]};i=end;break}}
+  if(!match)for(let end=Math.min(tokens.length,i+12);end>i;end--){const text=tokens.slice(i,end).join(' '),extra=localLexicon.lookup(text,d);if(extra.length){match={text,ids:[],extra};i=end;break}}
+  parts.push(match||{text:tokens[i++],ids:[],extra:[]});
+ }return parts;
+}
+
 function translator(){
  $('view').innerHTML=heading('Переводчик','Ищи слова, выражения и разбирай предложения по словарю.')+note+'<div class="card"><select id="dir" class="search" aria-label="Направление перевода"><option value="0">Карачаево-балкарский → Русский</option><option value="1">Русский → Карачаево-балкарский</option></select><button class="secondary" onclick="swapDirection()">Поменять направление</button><form id="translate-form"><label for="query">Текст для перевода</label><textarea id="query" rows="3" maxlength="800" class="search" placeholder="Например: сау бол" required>'+escape(translationText)+'</textarea><div class="actionline"><button class="primary" type="submit" id="translate">Перевести</button><button class="secondary" type="button" onclick="clearTranslation()">Очистить</button></div></form><div class="translation-result" id="answer" aria-live="polite"></div><p class="sub">Сначала ищем точное совпадение. Если его нет, показываем словарный разбор, а не готовый перевод предложения. Учитывай контекст, падежи и диалектные различия.</p><a class="source" href="https://www.elbrusoid.net/dictionary/" target="_blank" rel="noopener noreferrer">Открыть справочный словарь</a></div>';
- $('dir').value=String(translationDir);$('dir').addEventListener('change',()=>{translationDir=Number($('dir').value);$('answer').innerHTML=''});$('translate-form').onsubmit=e=>{e.preventDefault();doTranslate()}
+ $('view').innerHTML+=localLexiconPanel();$('dir').value=String(translationDir);$('dir').addEventListener('change',()=>{translationText=$('query').value;translationDir=Number($('dir').value);$('answer').innerHTML='';if(localLexicon){translator()}});$('translate-form').onsubmit=e=>{e.preventDefault();doTranslate()};refreshLocalLexicon()
 }
 function translationRows(ids,d){
  return ids.map(i=>{let w=data[i];return '<div class="wordrow dictrow"><div>'+formHTML(w[0])+'<small>'+escape(categories[i])+'</small></div><span>'+escape(w[1])+'</span><button class="favorite '+(state.favorites.includes(i)?'marked':'')+'" aria-label="Избранное" aria-pressed="'+state.favorites.includes(i)+'" onclick="favoriteTranslation('+i+')">'+(state.favorites.includes(i)?'★':'☆')+'</button></div>'}).join('')
@@ -997,15 +1040,15 @@ function favoriteTranslation(i){state.favorites=state.favorites.includes(i)?stat
 function doTranslate(){
  let q=$('query').value.trim(),d=Number($('dir').value)===1?1:0;translationText=q;translationDir=d;translationAlternatives=[];
  if(!q){$('answer').innerHTML='<p>Введи слово или выражение.</p>';return}
- let ids=translationIndex[d].get(lookupKey(q,d));
- if(ids?.length){$('answer').innerHTML='<h3>Словарный перевод</h3>'+translationRows(ids,d);return}
- let parts=translationSegments(q,d);let found=parts.filter(p=>p.ids.length).length;
- if(parts.length>1&&found){$('answer').innerHTML='<h3>Разбор по словарю</h3><p class="sub">Найдено '+found+' из '+parts.length+' фрагментов. Это не связный перевод.</p><div class="segment-list">'+parts.map(p=>'<div class="segment"><b>'+escape(p.text)+'</b><p>'+ (p.ids.length?escape([...new Set(p.ids.flatMap(i=>d===1?preferredForms(forms(data[i][0])):[data[i][1]]))].join(' · ')):'<span class="unknown-word">Нет в словаре</span>')+'</p></div>').join('')+'</div>';return}
- translationAlternatives=translationSuggestions(q,d);
+ let ids=translationIndex[d].get(lookupKey(q,d)),extra=localLexicon?.lookup(q,d)||[];
+ if(ids?.length||extra.length){$('answer').innerHTML=(ids?.length?'<h3>Словарный перевод</h3>'+translationRows(ids,d):'')+localLexiconRows(extra);return}
+ let parts=localLexicon?.slot(d).index?localLexiconSegments(q,d):translationSegments(q,d);let found=parts.filter(p=>p.ids.length||p.extra?.length).length;
+ if(parts.length>1&&found){$('answer').innerHTML='<h3>Разбор по словарю</h3><p class="sub">Найдено '+found+' из '+parts.length+' фрагментов. Это не связный перевод.</p><div class="segment-list">'+parts.map(p=>'<div class="segment"><b>'+escape(p.text)+'</b><p>'+ (p.ids.length?escape([...new Set(p.ids.flatMap(i=>d===1?preferredForms(forms(data[i][0])):[data[i][1]]))].join(' · ')):p.extra?.length?'':'<span class="unknown-word">Нет в словаре</span>')+'</p>'+(!p.ids.length&&p.extra?.length?localLexiconRows(p.extra.slice(0,1)):'')+'</div>').join('')+'</div>';return}
+ translationAlternatives=[...new Set([...translationSuggestions(q,d),...(localLexicon?.suggest(q,d)||[])])].slice(0,12);
  $('answer').innerHTML='<p>Точного совпадения пока нет.</p>'+(translationAlternatives.length?'<h3>Возможно, имелось в виду</h3><div class="filterrow">'+translationAlternatives.map((v,i)=>'<button class="level" onclick="useTranslationSuggestion('+i+')">'+escape(v)+'</button>').join('')+'</div>':'<p class="sub">Проверь написание или попробуй более короткое выражение.</p>')
 }
 function useTranslationSuggestion(i){if(translationAlternatives[i]===undefined)return;$('query').value=translationAlternatives[i];doTranslate()}
-function swapDirection(){let d=Number($('dir').value)===1?1:0,q=$('query').value,v=translateWord(q,d);translationDir=1-d;$('dir').value=String(translationDir);if(v.length===1)$('query').value=v[0];translationText=$('query').value;$('answer').innerHTML=''}
+function swapDirection(){let d=Number($('dir').value)===1?1:0,q=$('query').value,v=translateWord(q,d);translationDir=1-d;$('dir').value=String(translationDir);if(v.length===1)$('query').value=v[0];translationText=$('query').value;$('answer').innerHTML='';if(localLexicon)translator()}
 function clearTranslation(){$('query').value='';translationText='';translationAlternatives=[];$('answer').innerHTML=''}
 
 let historyFilter='Все', historyQuery='', historyUnread=false;

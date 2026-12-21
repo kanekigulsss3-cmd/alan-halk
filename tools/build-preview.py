@@ -17,7 +17,7 @@ def build(out):
     if out.exists():
         raise FileExistsError(f"Destination must be new: {out}")
     out.mkdir(parents=True)
-    shutil.copytree(ROOT / "app", out / "app")
+    shutil.copytree(ROOT / "app", out / "app", ignore=shutil.ignore_patterns("ru-kb.json", "kb-ru.json", "private-import"))
     shutil.copy(ROOT / "review/BETA-CHECKLIST.md", out / "CHECKLIST.md")
     shutil.copy(ROOT / "review/international-gloss-review.tsv", out / "international-gloss-review.tsv")
     shutil.copy(ROOT / "tools/start-test.py", out / "start-test.py")
