@@ -6,7 +6,7 @@ function create(){
 const ctx=vm.createContext({document:{getElementById:get,querySelectorAll:()=>[]},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},location:{hash:'#roots'},window:{addEventListener(){},scrollTo(){}},navigator:{},Math,console});
 vm.runInContext(['content.js','locales-content.js','app.js'].map(read).join('\n'),ctx);return s=>vm.runInContext(s,ctx)}
 let run=create();
-assert.equal(run('data.length'),1501);assert.equal(run('TULPAR_ID'),1500);assert.equal(run('lessons.length'),166);assert.equal(run('INTERNATIONAL_GLOSSES.size'),331);
+assert.equal(run('data.length'),1501);assert.equal(run('TULPAR_ID'),1500);assert.equal(run('lessons.length'),166);assert.equal(run('INTERNATIONAL_GLOSSES.size'),651);
 assert.ok(run('data[1500][0]==="тулпар"&&categories[1500]==="Сохраняем наследие"'));
 assert.ok(run('translateWord("силач",1).includes("тулпар")'));
 const localized=[['ru','тулпар','силач','Слова для повторения','Следующее занятие'],['tr','tulpar','güçlü adam','Tekrar edilecek kelimeler','Sonraki ders'],['en','strongman','strongman','Words to review','Next lesson']];
@@ -53,18 +53,18 @@ for(const locale of ['ru','tr','en']){
  assert.ok(run('ROOT_MODULES[5].ids.join(",")==="6,19,20,21"'));
 }
 assert.ok(run('Array.from({length:150},(_,i)=>i).every(i=>INTERNATIONAL_GLOSSES.has(i))'));
-assert.equal(run('heroProfiles31().length'),14);
-assert.equal(run('new Set(heroProfiles31().map(h=>h.id)).size'),14);
+assert.equal(run('heroProfiles31().length'),16);
+assert.equal(run('new Set(heroProfiles31().map(h=>h.id)).size'),16);
 for(const locale of ['ru','tr','en']){
  run('setUILanguage('+JSON.stringify(locale)+');heroes()');
- assert.match(get('hero-count31').textContent,/14/);
+ assert.match(get('hero-count31').textContent,/16/);
  assert.match(get('hero-results31').innerHTML,/portraits\/kuliev.webp/);
  assert.match(get('hero-results31').innerHTML,/3644/);
  run('heroFilter31="history";heroResults31()');
- assert.match(get('hero-count31').textContent,/3/);
+ assert.match(get('hero-count31').textContent,/5/);
  run('heroFilter31="all"');
 }
-assert.ok(run('Array.from({length:330},(_,i)=>i).every(i=>INTERNATIONAL_GLOSSES.has(i))'));
+assert.ok(run('Array.from({length:650},(_,i)=>i).every(i=>INTERNATIONAL_GLOSSES.has(i))'));
 for (const locale of ['tr','en']){
  run('setUILanguage('+JSON.stringify(locale)+');dictionaryQuery='+JSON.stringify(locale==='tr'?'kitaptan':'from the book')+';dictionaryFilter="Все";dictionary()');
  assert.ok(run('dictionaryRows().some(r=>r.i===302)'));
@@ -76,5 +76,17 @@ for (const locale of ['tr','en']){
  assert.match(get('hero-count31').textContent,/1/);
  get('hero-search31').value='';run('heroResults31()');
 }
+for(const locale of ['tr','en']){
+ run('setUILanguage('+JSON.stringify(locale)+');dictionaryQuery="";dictionaryFilter="Все";dictionaryGlossFilter31="all";dictionary()');
+ assert.match(get('view').innerHTML,/gloss-filter31/);
+ run('setGlossFilter31("localized")');assert.equal(run('dictionaryRows().length'),651);
+ run('setGlossFilter31("ru")');assert.equal(run('dictionaryRows().length'),850);
+ run('setGlossFilter31("all")');assert.equal(run('dictionaryRows().length'),1501);
+ run('dictionaryQuery='+JSON.stringify(locale==='tr'?'yirmi iki':'twenty-two')+';dictionaryResults()');
+ assert.ok(run('dictionaryRows().some(r=>r.i===490)'));
+ assert.match(get('results').innerHTML,/gloss-draft/);
+ assert.match(run('heritageReadingRound3("history")'),/heritage\/scripts.png/);
+ assert.match(run('heritageReadingRound3("culture")'),/vojlok/);
+}
 assert.ok(run('state.xp>=75'));
-console.log('PASS: 1501 stable entries, Tulpar search and note in 3 locales, 331 draft glosses, 264 forward/reverse answers, mistakes and next lesson, backup and daily rotation');
+console.log('PASS: 1501 stable entries, Tulpar search and note in 3 locales, 651 draft glosses, 264 forward/reverse answers, mistakes and next lesson, backup and daily rotation');

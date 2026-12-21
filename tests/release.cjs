@@ -21,7 +21,7 @@ const file=x=>({size:100,text:()=>Promise.resolve(JSON.stringify({format:'alan-h
  const fakeCaches={open:async()=>({put:async(k,v)=>cache.set(k,v),match:async(k)=>cache.get(k)}),delete:async(k)=>{deleted.push(k);cache.clear()},keys:async()=>['alan-halk-old','other-cache']};
  const fakeFetch=async request=>{networkCalls++;const url=request.url;return {ok:!url.endsWith(missing||'NONEXISTING'),redirected:false,url}};
  vm.runInNewContext(read('sw.js'),{self:{registration:{scope},addEventListener:(k,fn)=>handlers[k]=fn,skipWaiting:()=>{skips++;return Promise.resolve()}},URL,Request,caches:fakeCaches,fetch:fakeFetch,Set,Promise,Error});
- let work;handlers.install({waitUntil:p=>work=p});await work;assert.equal(cache.size,16);for(const url of cache.keys()){const filename=new URL(url).pathname.slice(1)||'index.html';assert.ok(fs.existsSync(path.join(dir,filename)),filename)}
+ let work;handlers.install({waitUntil:p=>work=p});await work;assert.equal(cache.size,17);for(const url of cache.keys()){const filename=new URL(url).pathname.slice(1)||'index.html';assert.ok(fs.existsSync(path.join(dir,filename)),filename)}
  networkCalls=0;handlers.fetch({request:{url:scope,method:'GET',mode:'navigate'},respondWith:p=>work=p});assert.equal((await work).url,scope+'index.html');assert.equal(networkCalls,0);
  handlers.message({data:{type:'ACTIVATE_UPDATE'},waitUntil:p=>work=p});await work;assert.equal(skips,1);
  missing='content.js';handlers.install({waitUntil:p=>work=p});await assert.rejects(work);assert.equal(cache.size,0);assert.ok(deleted.some(k=>k.startsWith('alan-halk-')));

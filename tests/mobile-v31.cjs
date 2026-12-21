@@ -38,8 +38,22 @@ const base=process.env.ALAN_TEST_URL||'http://127.0.0.1:8766/app/';
       assert.equal(await page.locator('#results .dictrow').count(),1);
       await page.locator('#search').fill('');
     }
+    if(route==='dictionary'&&locale!=='ru'){
+      const selector=page.locator('#gloss-filter31');
+      await selector.selectOption('localized');
+      assert.match(await page.locator('#dictionary-count').innerText(),/651/);
+      await selector.selectOption('ru');
+      assert.match(await page.locator('#dictionary-count').innerText(),/850/);
+      await selector.selectOption('all');
+    }
+    if(route==='history'){
+      const illustration=page.locator('.heritage-figure img');
+      await illustration.scrollIntoViewIfNeeded();
+      await illustration.evaluate(el=>el.decode());
+      assert.ok(await illustration.evaluate(el=>el.naturalWidth>0));
+    }
     if(route==='heroes'){
-      assert.equal(await page.locator('#hero-results31 article').count(),14);
+      assert.equal(await page.locator('#hero-results31 article').count(),16);
       const imgs=page.locator('.hero-portrait');
       assert.equal(await imgs.count(),2);
       for(const img of await imgs.all()){await img.scrollIntoViewIfNeeded();await img.evaluate(el=>el.decode());assert.ok(await img.evaluate(el=>el.naturalWidth>0));}
@@ -47,7 +61,7 @@ const base=process.env.ALAN_TEST_URL||'http://127.0.0.1:8766/app/';
       assert.equal(await page.locator('#hero-results31 article').count(),1);
       await page.locator('#hero-search31').fill('');
       await page.locator('[data-hero-category="history"]').click();
-      assert.equal(await page.locator('#hero-results31 article').count(),3);
+      assert.equal(await page.locator('#hero-results31 article').count(),5);
       await page.locator('[data-hero-category="all"]').click();
     }
     if(route==='roots/10'){
