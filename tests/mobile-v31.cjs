@@ -1,17 +1,28 @@
-const {chromium}=require('playwright'),assert=require('node:assert/strict');
+const {chromium,webkit}=require('playwright'),assert=require('node:assert/strict');
 const base=process.env.ALAN_TEST_URL||'http://127.0.0.1:8766/app/';
 (async()=>{
- const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
+ const engine=process.env.ALAN_BROWSER==='webkit'?'webkit':'chromium';
+ const browser=await (engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'&&process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),...(engine==='chromium'?{args:['--no-sandbox']}: {})});
  try{
  for(const width of [320,360,390,430,768,1366]){
-  const context=await browser.newContext({viewport:{width,height:800},reducedMotion:'reduce'}),page=await context.newPage();
+  const context=await browser.newContext({viewport:{width,height:800},reducedMotion:'reduce',hasTouch:width<768}),page=await context.newPage();
   const errors=[];page.on('pageerror',e=>errors.push(String(e)));
   await page.goto(base);await page.waitForFunction(()=>typeof setUILanguage==='function');
+  await page.evaluate(()=>{state.xp=75;state.favorites=[1499];save()});
   for(const locale of ['ru','tr','en']){
    await page.evaluate(l=>setUILanguage(l),locale);
-   for(const route of ['home','language','dictionary','roots','roots/10','progress','games','heritage','profile','history','culture','epic','heroes','install']){
-    await page.evaluate(r=>{location.hash=r;render()},route);
+   for(const route of ['home','language','dictionary','roots','roots/10','progress','games','heritage','profile','history','culture','epic','heroes','install','daily','review','trainer','plan','sets','news','about','translator','phrases','practice15']){
+    await page.evaluate(r=>{history.replaceState(null,'','#'+r);render()},route);
     await page.waitForFunction(()=>document.querySelector('#view')?.textContent?.trim().length>0);
+    assert.equal(await page.locator('html').getAttribute('lang'),locale);
+    if(route==='about'){
+      assert.ok((await page.locator('#view').innerText()).includes('3.1.0'));
+      assert.ok(!(await page.locator('#view').innerText()).includes('3.0.0'));
+    }
+    if(route==='news'&&locale!=='ru'){
+      const news=await page.locator('.news-card').allTextContents();
+      assert.ok(!news.some(t=>t.includes('Версия 1.4.0')||t.includes('Подборки слов, цель на день')));
+    }
     if(route==='home'){
       assert.equal(await page.locator('#view .home31-course').count(),1);
       assert.equal(await page.locator('#view .home31-grid > a').count(),4);
@@ -19,7 +30,7 @@ const base=process.env.ALAN_TEST_URL||'http://127.0.0.1:8766/app/';
       await page.locator('#view .home31-course').click();
       await page.waitForFunction(()=>location.hash==='#language');
       await page.locator('#view a[href="#roots"]').first().waitFor();
-      await page.evaluate(()=>{location.hash='home';render()});
+      await page.evaluate(()=>{history.replaceState(null,'','#home');render()});
     }
     if(route==='dictionary'){
       await page.locator('#search').fill('тулпар');
@@ -37,7 +48,16 @@ const base=process.env.ALAN_TEST_URL||'http://127.0.0.1:8766/app/';
     assert.ok(!overflow,width+' '+locale+' '+route+' horizontal overflow');
    }
   }
-  assert.deepEqual(errors,[]);await context.close();console.log('PASS '+width+'px');
+  await page.reload();await page.waitForFunction(()=>typeof setUILanguage==='function');
+  assert.equal(await page.evaluate(()=>state.xp),75);assert.ok(await page.evaluate(()=>state.favorites.includes(1499)));
+  if(engine==='chromium'&&width===390){
+    await page.evaluate(()=>navigator.serviceWorker.ready);
+    await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+    await context.setOffline(true);
+    await page.reload();await page.waitForFunction(()=>typeof setUILanguage==='function');
+    assert.equal(await page.evaluate(()=>state.xp),75);await context.setOffline(false);
+  }
+  assert.deepEqual(errors,[]);await context.close();console.log('PASS '+engine+' '+width+'px (24 routes × 3 locales)');
  }
  }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exit(1)});

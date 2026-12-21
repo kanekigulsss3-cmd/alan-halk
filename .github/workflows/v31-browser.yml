@@ -1,0 +1,26 @@
+name: v3.1 P0 browser checks
+on:
+  push:
+    branches: [development/v3.1-p0]
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Node regression tests
+        run: node tests/run-p0.cjs
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright@1.51.1
+          npx playwright install --with-deps chromium webkit
+      - name: Mobile Chromium and WebKit
+        run: |
+          python3 -m http.server 8766 --bind 127.0.0.1 >/tmp/alan-http.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8766/app/ >/dev/null && break; sleep 1; done
+          node tests/mobile-v31.cjs
+          ALAN_BROWSER=webkit node tests/mobile-v31.cjs

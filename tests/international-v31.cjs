@@ -35,4 +35,10 @@ for(const locale of ['tr','en']){
  run('setUILanguage('+JSON.stringify(locale)+')');
  for(const term of ['Историческая библиотека','Название, событие, источник','Поиск по истории','Только непрочитанные','Добавить слово дня в избранное','Где ты?','Приветствие','Что это?','Цель дня','Например, Слова на каждый день','Сохраняем наследие'])assert.notEqual(run('translateUI('+JSON.stringify(term)+')'),term);
 }
+for(const locale of ['tr','en']){
+ run('setUILanguage('+JSON.stringify(locale)+')');
+ for(const term of ['Эмблема Алан халкъ','5 вопросов на сегодня','0 из 30 подборок','Начинающий · 0 из 5 ответов сегодня','В расписании: 0 · Интервалы после верных ответов: 1, 3, 7, 14 и 30 дней.','Версия 1.4.0 · 20 декабря 2026','Словарь из 1501 записей, 166 уроков, 11 модулей грамматики, переводчик по словарю, история, культура, эпос и игры. Установка доступна через браузер.'])assert.notEqual(run('translateUI('+JSON.stringify(term)+')'),term,locale+' '+term);
+ run('aboutView()');assert.ok(get('view').innerHTML.includes('3.1.0'));assert.ok(!get('view').innerHTML.includes('3.0.0'));
+ run('dailyCardHTML("2026-12-21")');assert.ok(run('INTERNATIONAL_GLOSSES.has(dailyWordIndex("2026-12-21"))||dailyCardHTML("2026-12-21").includes("(RU)")'));
+}
 console.log('PASS: 1501 stable entries, Tulpar search and note in 3 locales, 62 draft glosses, 264 forward/reverse answers, mistakes and next lesson, backup and daily rotation');
