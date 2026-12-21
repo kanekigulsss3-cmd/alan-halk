@@ -6,7 +6,7 @@ function create(){
 const ctx=vm.createContext({document:{getElementById:get,querySelectorAll:()=>[]},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},location:{hash:'#roots'},window:{addEventListener(){},scrollTo(){}},navigator:{},Math,console});
 vm.runInContext(['content.js','locales-content.js','app.js'].map(read).join('\n'),ctx);return s=>vm.runInContext(s,ctx)}
 let run=create();
-assert.equal(run('data.length'),1501);assert.equal(run('TULPAR_ID'),1500);assert.equal(run('lessons.length'),166);assert.equal(run('INTERNATIONAL_GLOSSES.size'),651);
+assert.equal(run('data.length'),1501);assert.equal(run('TULPAR_ID'),1500);assert.equal(run('lessons.length'),166);assert.equal(run('INTERNATIONAL_GLOSSES.size'),1001);
 assert.ok(run('data[1500][0]==="тулпар"&&categories[1500]==="Сохраняем наследие"'));
 assert.ok(run('translateWord("силач",1).includes("тулпар")'));
 const localized=[['ru','тулпар','силач','Слова для повторения','Следующее занятие'],['tr','tulpar','güçlü adam','Tekrar edilecek kelimeler','Sonraki ders'],['en','strongman','strongman','Words to review','Next lesson']];
@@ -64,7 +64,19 @@ for(const locale of ['ru','tr','en']){
  assert.match(get('hero-count31').textContent,/5/);
  run('heroFilter31="all"');
 }
-assert.ok(run('Array.from({length:650},(_,i)=>i).every(i=>INTERNATIONAL_GLOSSES.has(i))'));
+assert.ok(run('Array.from({length:1000},(_,i)=>i).every(i=>INTERNATIONAL_GLOSSES.has(i))'));
+assert.ok(run('DRAFT_GLOSSES_31_ROUND4.length===350&&DRAFT_GLOSSES_31_ROUND4.every(([i,tr,en],j)=>i===650+j&&tr.trim()&&en.trim())'));
+for(const [locale,query,expected] of [['tr','dağ geçidi','dağ geçidi'],['en','mountain pass','mountain pass']]){
+ run('setUILanguage('+JSON.stringify(locale)+');dictionaryQuery='+JSON.stringify(query)+';dictionaryFilter="Все";dictionaryGlossFilter31="all";dictionary()');
+ assert.ok(run('dictionaryRows().some(r=>r.i===702)'));
+ assert.match(get('results').innerHTML,/gloss-draft/);
+ assert.equal(run('practiceGloss(702)'),expected);
+ assert.match(run('practiceGloss(1000)'),/\(RU\)$/);
+ const labels=run('questionGlosses({choices:["горный перевал","горный хребет","степь","ледник"]})');
+ assert.equal(new Set(labels).size,4);
+ assert.ok(labels.includes(expected));
+}
+
 for (const locale of ['tr','en']){
  run('setUILanguage('+JSON.stringify(locale)+');dictionaryQuery='+JSON.stringify(locale==='tr'?'kitaptan':'from the book')+';dictionaryFilter="Все";dictionary()');
  assert.ok(run('dictionaryRows().some(r=>r.i===302)'));
@@ -79,8 +91,8 @@ for (const locale of ['tr','en']){
 for(const locale of ['tr','en']){
  run('setUILanguage('+JSON.stringify(locale)+');dictionaryQuery="";dictionaryFilter="Все";dictionaryGlossFilter31="all";dictionary()');
  assert.match(get('view').innerHTML,/gloss-filter31/);
- run('setGlossFilter31("localized")');assert.equal(run('dictionaryRows().length'),651);
- run('setGlossFilter31("ru")');assert.equal(run('dictionaryRows().length'),850);
+ run('setGlossFilter31("localized")');assert.equal(run('dictionaryRows().length'),1001);
+ run('setGlossFilter31("ru")');assert.equal(run('dictionaryRows().length'),500);
  run('setGlossFilter31("all")');assert.equal(run('dictionaryRows().length'),1501);
  run('dictionaryQuery='+JSON.stringify(locale==='tr'?'yirmi iki':'twenty-two')+';dictionaryResults()');
  assert.ok(run('dictionaryRows().some(r=>r.i===490)'));
@@ -89,4 +101,4 @@ for(const locale of ['tr','en']){
  assert.match(run('heritageReadingRound3("culture")'),/vojlok/);
 }
 assert.ok(run('state.xp>=75'));
-console.log('PASS: 1501 stable entries, Tulpar search and note in 3 locales, 651 draft glosses, 264 forward/reverse answers, mistakes and next lesson, backup and daily rotation');
+console.log('PASS: 1501 stable entries, Tulpar search and note in 3 locales, 1001 draft glosses, 264 forward/reverse answers, mistakes and next lesson, backup and daily rotation');
