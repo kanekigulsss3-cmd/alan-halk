@@ -39,15 +39,15 @@ const base=process.env.ALAN_TEST_URL||'http://127.0.0.1:8766/app/';
       await page.locator('#search').fill('');
     }
     if(route==='heroes'){
-      assert.equal(await page.locator('#hero-results31 article').count(),12);
-      const img=page.locator('.hero-portrait');
-      await img.scrollIntoViewIfNeeded();
-      await page.waitForFunction(()=>document.querySelector('.hero-portrait')?.naturalWidth>0);
+      assert.equal(await page.locator('#hero-results31 article').count(),14);
+      const imgs=page.locator('.hero-portrait');
+      assert.equal(await imgs.count(),2);
+      for(const img of await imgs.all()){await img.scrollIntoViewIfNeeded();await img.evaluate(el=>el.decode());assert.ok(await img.evaluate(el=>el.naturalWidth>0));}
       await page.locator('#hero-search31').fill(locale==='ru'?'Джатдай':locale==='tr'?'Catday':'Dzhatday');
       assert.equal(await page.locator('#hero-results31 article').count(),1);
       await page.locator('#hero-search31').fill('');
       await page.locator('[data-hero-category="history"]').click();
-      assert.equal(await page.locator('#hero-results31 article').count(),2);
+      assert.equal(await page.locator('#hero-results31 article').count(),3);
       await page.locator('[data-hero-category="all"]').click();
     }
     if(route==='roots/10'){
