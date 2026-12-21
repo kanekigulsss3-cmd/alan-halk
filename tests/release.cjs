@@ -8,7 +8,7 @@ vm.runInContext(read('content.js')+'\n'+read('app.js'),ctx);
 const run=s=>vm.runInContext(s,ctx);
 const file=x=>({size:100,text:()=>Promise.resolve(JSON.stringify({format:'alan-halk-progress',version:1,progress:{xp:x,completed:[0],favorites:[1]}}))});
 (async()=>{
- assert.ok(run("$('view').innerHTML.includes('Начать обучение')"),'new user CTA');
+ assert.ok(run("$('view').innerHTML.includes('Курс карачаево-балкарского языка')"),'new user CTA');
  fail=true;run('save()');assert.equal(get('storage-notice').hidden,false);fail=false;run('save()');assert.equal(get('storage-notice').hidden,true);
  run('backupView()');let resolveSlow;ctx.slow={size:100,text:()=>new Promise(r=>resolveSlow=r)};const old=run('readBackup(slow)');ctx.fast=file(27);await run('readBackup(fast)');resolveSlow(JSON.stringify({xp:99,completed:[0]}));await old;assert.equal(run('pendingBackup.xp'),27);assert.equal(get('apply-backup').disabled,false);
  run('applyBackup()');assert.equal(run('state.xp'),27);assert.ok(run('state.completed.includes(0)&&state.favorites.includes(1)'));

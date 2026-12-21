@@ -6,7 +6,7 @@ let downloads=[],blob;
 const ctx=vm.createContext({document:{getElementById:get,querySelectorAll:()=>[],createElement:()=>({click(){downloads.push(this.download)}})},localStorage:{getItem:()=>stored,setItem:(k,v)=>stored=v},location:{hash:'#news'},window:{addEventListener(){},scrollTo(){}},navigator:{},Math,console,Blob:class{constructor(parts){blob=parts.join('')}},URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},setTimeout:()=>{}});
 vm.runInContext(source,ctx);const run=s=>vm.runInContext(s,ctx);
 assert.match(run('APP_VERSION'),/^3\.1\.\d+$/);assert.equal(run('state.xp'),75);
-assert.match(get('view').innerHTML,/Связь и новости/);assert.match(get('view').innerHTML,/Автоматическая отправка разработчику не подключена/);assert.match(get('nav').innerHTML,/#news/);
+assert.match(get('view').innerHTML,/Связь и новости/);assert.match(get('view').innerHTML,/Автоматическая отправка разработчику не подключена/);assert.match(get('nav').innerHTML,/#profile/);run("location.hash='#profile';render()");assert.match(get('view').innerHTML,/#news/);run("location.hash='#news';render()");
 assert.equal(run("feedbackReport('invalid','test')"),null);assert.equal(run("feedbackReport('Предложение','  ')"),null);assert.equal(run("feedbackReport('Предложение','a'.repeat(1001))"),null);
 get('feedback-topic').value='Предложение';get('feedback-text').value='  Улучшить поиск  ';get('feedback-form').onsubmit({preventDefault(){}});
 assert.equal(downloads[0],'alan-halk-feedback.json');assert.deepEqual(JSON.parse(blob),{project:'Алан халкъ',version:'3.1.0',category:'Предложение',message:'Улучшить поиск'});assert.match(get('feedback-status').textContent,/не отправлен/);

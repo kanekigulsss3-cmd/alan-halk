@@ -4,7 +4,7 @@ let stored=JSON.stringify({xp:75,completed:[0],favorites:[1,2],review:[3],level:
 function setup(){const nodes=new Map(),get=id=>{if(!nodes.has(id))nodes.set(id,{innerHTML:'',textContent:'',disabled:false,value:'',classList:{add(){},toggle(){}},addEventListener(){},showModal(){},close(){},setAttribute(){}});return nodes.get(id)};const ctx=vm.createContext({document:{getElementById:get,querySelectorAll:()=>[]},localStorage:{getItem:()=>stored,setItem:(k,v)=>stored=v},location:{hash:'#home'},window:{addEventListener(){},scrollTo(){}},navigator:{},Math,console});vm.runInContext(source,ctx);return {run:s=>vm.runInContext(s,ctx),get}}
 let {run,get}=setup();
 assert.match(run('APP_VERSION'),/^3\.1\.\d+$/);assert.equal(run('state.xp'),75);assert.ok(run('state.completed.includes(0)&&state.favorites.includes(1)&&state.review.includes(3)&&state.dailyDays.length===0'));
-assert.match(get('view').innerHTML,/Слово дня/);
+run("location.hash='#daily';render()");assert.match(get('view').innerHTML,/Слово дня/);
 assert.ok(run("dailyPool('2026-12-19').length===5&&new Set(dailyPool('2026-12-19')).size===5&&dailyWordIndex('2026-12-19')===dailyPool('2026-12-19')[0]"));
 assert.ok(run("dailyWordIndex('2026-12-19')!==dailyWordIndex('2026-12-20')&&dailyPool('2026-12-19').every(i=>!dailyPool('2026-12-20').includes(i))"));
 assert.equal(run("cleanDays(['2026-02-30','2026-12-19','2026-12-19','bogus',2]).length"),1);

@@ -241,3 +241,34 @@ html[lang=tr] .navlink,html[lang=en] .navlink{white-space:normal}
   .dict-actions{grid-column:1/-1}
   .hero14 h1{overflow-wrap:anywhere}
 }
+
+/* 3.1 — focused, five-section navigation */
+.mobilebrand{text-decoration:none}
+.home31-hero.hero14{margin-bottom:16px;min-height:290px}
+.home31-hero .herotext{max-width:70%}
+.home31-course{display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:14px 18px;min-height:52px;white-space:normal;line-height:1.35;max-width:100%;text-decoration:none}
+.home31-grid,.course31-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.home31-grid .tile,.course31-links .tile{min-width:0;min-height:92px;margin:0;gap:12px;align-items:center}
+.home31-grid .tile>div,.course31-links .tile>div{min-width:0}
+.home31-grid .tile h3,.course31-links .tile h3{margin:0;overflow-wrap:anywhere}
+.home31-grid .tile p,.course31-links .tile p{font-size:.84rem;margin:5px 0 0;overflow-wrap:anywhere}
+.home31-status{margin:16px 0;padding:16px}
+.home31-status h2{margin:0 0 12px;font-size:1.05rem}
+.home31-status .home-metrics{margin:0;gap:8px}
+.home31-status .metric{padding:10px 6px;min-width:0;background:#0d2032;border-radius:10px}
+.home31-status .metric strong{font-size:clamp(.85rem,3vw,1.3rem);white-space:normal}
+.course31-settings{margin:14px 0}
+.course31-settings summary{cursor:pointer;color:var(--gold);min-height:44px;display:flex;align-items:center}
+.dictionary31-translate{margin-bottom:12px;display:inline-flex;min-height:44px;align-items:center}
+@media(min-width:950px){.home31-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.course31-links{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){
+ .home31-hero.hero14{min-height:260px}
+ .home31-hero .herotext{max-width:70%}
+ .home31-grid .tile,.course31-links .tile{flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:12px;gap:7px;min-height:108px}
+ .home31-grid .symbol,.course31-links .symbol{font-size:1.4rem}
+ .home31-grid .tile h3,.course31-links .tile h3{font-size:1rem}
+ .home31-hero .home31-course{font-size:clamp(.82rem,3.8vw,1rem);padding:11px 12px}
+ .bottom .navlink{font-size:clamp(10px,2.7vw,12px);min-height:60px}
+}
+
+.home31-pending{margin-top:10px;font-size:.83rem}.course31-start h2{margin-top:0;font-size:1.2rem}.course31-start .primary{min-height:44px}

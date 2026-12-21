@@ -9,9 +9,18 @@ const base=process.env.ALAN_TEST_URL||'http://127.0.0.1:8766/app/';
   await page.goto(base);await page.waitForFunction(()=>typeof setUILanguage==='function');
   for(const locale of ['ru','tr','en']){
    await page.evaluate(l=>setUILanguage(l),locale);
-   for(const route of ['home','language','dictionary','roots','roots/10','progress','games','install']){
+   for(const route of ['home','language','dictionary','roots','roots/10','progress','games','heritage','profile','history','culture','epic','heroes','install']){
     await page.evaluate(r=>{location.hash=r;render()},route);
     await page.waitForFunction(()=>document.querySelector('#view')?.textContent?.trim().length>0);
+    if(route==='home'){
+      assert.equal(await page.locator('#view .home31-course').count(),1);
+      assert.equal(await page.locator('#view .home31-grid > a').count(),4);
+      assert.equal(await page.locator('#bottom .navlink').count(),5);
+      await page.locator('#view .home31-course').click();
+      await page.waitForFunction(()=>location.hash==='#language');
+      await page.locator('#view a[href="#roots"]').first().waitFor();
+      await page.evaluate(()=>{location.hash='home';render()});
+    }
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);
     assert.ok(!overflow,width+' '+locale+' '+route+' horizontal overflow');
    }
