@@ -6,7 +6,7 @@ function create(){
 const ctx=vm.createContext({document:{getElementById:get,querySelectorAll:()=>[]},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},location:{hash:'#roots'},window:{addEventListener(){},scrollTo(){}},navigator:{},Math,console});
 vm.runInContext(['content.js','locales-content.js','app.js'].map(read).join('\n'),ctx);return s=>vm.runInContext(s,ctx)}
 let run=create();
-assert.equal(run('data.length'),1501);assert.equal(run('TULPAR_ID'),1500);assert.equal(run('lessons.length'),166);assert.equal(run('INTERNATIONAL_GLOSSES.size'),62);
+assert.equal(run('data.length'),1501);assert.equal(run('TULPAR_ID'),1500);assert.equal(run('lessons.length'),166);assert.equal(run('INTERNATIONAL_GLOSSES.size'),151);
 assert.ok(run('data[1500][0]==="тулпар"&&categories[1500]==="Сохраняем наследие"'));
 assert.ok(run('translateWord("силач",1).includes("тулпар")'));
 const localized=[['ru','тулпар','силач','Слова для повторения','Следующее занятие'],['tr','tulpar','güçlü adam','Tekrar edilecek kelimeler','Sonraki ders'],['en','strongman','strongman','Words to review','Next lesson']];
@@ -52,4 +52,17 @@ for(const locale of ['ru','tr','en']){
  assert.equal((get('view').innerHTML.match(/word-context/g)||[]).length,2);
  assert.ok(run('ROOT_MODULES[5].ids.join(",")==="6,19,20,21"'));
 }
-console.log('PASS: 1501 stable entries, Tulpar search and note in 3 locales, 62 draft glosses, 264 forward/reverse answers, mistakes and next lesson, backup and daily rotation');
+assert.ok(run('Array.from({length:150},(_,i)=>i).every(i=>INTERNATIONAL_GLOSSES.has(i))'));
+assert.equal(run('heroProfiles31().length'),12);
+assert.equal(run('new Set(heroProfiles31().map(h=>h.id)).size'),12);
+for(const locale of ['ru','tr','en']){
+ run('setUILanguage('+JSON.stringify(locale)+');heroes()');
+ assert.match(get('hero-count31').textContent,/12/);
+ assert.match(get('hero-results31').innerHTML,/portraits\/kuliev.webp/);
+ assert.match(get('hero-results31').innerHTML,/3644/);
+ run('heroFilter31="history";heroResults31()');
+ assert.match(get('hero-count31').textContent,/2/);
+ run('heroFilter31="all"');
+}
+assert.ok(run('state.xp>=75'));
+console.log('PASS: 1501 stable entries, Tulpar search and note in 3 locales, 151 draft glosses, 264 forward/reverse answers, mistakes and next lesson, backup and daily rotation');
