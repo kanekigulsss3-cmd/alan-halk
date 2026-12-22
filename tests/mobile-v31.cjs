@@ -37,7 +37,25 @@ const base=process.env.ALAN_TEST_URL||'http://127.0.0.1:8766/app/';
       await page.locator('.word-context').waitFor();
       assert.equal(await page.locator('#results .dictrow').count(),1);
       await page.locator('#search').fill('');
+      if(width<=780){
+        const boxes=await page.locator('#results .dict-actions').first().locator('button').evaluateAll(bs=>bs.map(b=>{const r=b.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}}));
+        assert.equal(boxes.length,3);assert.ok(boxes.every(b=>b.w>=43&&b.h>=43));
+        assert.ok(boxes[0].x<boxes[1].x&&boxes[1].x<boxes[2].x&&Math.abs(boxes[0].y-boxes[2].y)<2,'horizontal dictionary actions');
+      }
     }
+    if(route==='translator'){
+      await page.locator('#dir').selectOption('0');
+      await page.locator('#query').fill('сау бол');
+      await page.locator('#translate').click();
+      assert.match(await page.locator('.translation-pair').first().innerText(),/спасибо/);
+      assert.ok(await page.locator('.translation-pair').first().locator('.translation-kb').evaluate(el=>el===el.parentElement.firstElementChild));
+      await page.locator('#dir').selectOption('1');
+      await page.locator('#query').fill('спасибо');
+      await page.locator('#translate').click();
+      assert.ok(await page.locator('.translation-pair').first().locator('.translation-ru').evaluate(el=>el===el.parentElement.firstElementChild));
+      assert.ok((await page.locator('#direction-full').innerText()).includes('→'));
+    }
+    if(route==='culture')assert.equal(await page.locator('.felt-types>div').count(),3);
     if(route==='dictionary'&&locale!=='ru'){
       const selector=page.locator('#gloss-filter31');
       await selector.selectOption('localized');
@@ -52,6 +70,8 @@ const base=process.env.ALAN_TEST_URL||'http://127.0.0.1:8766/app/';
 
     }
     if(route==='history'){
+      assert.deepEqual(await page.locator('[data-history-id]').evaluateAll(els=>els.map(e=>Number(e.dataset.historyId))),[0,11,3,8,18,14,15,5,6,7,16,9,10,4,13,1,2,19,12,17,20]);
+      assert.equal(await page.locator('.history-overview-figure li').count(),6);
       const illustration=page.locator('.heritage-figure img');
       await illustration.scrollIntoViewIfNeeded();
       await illustration.evaluate(el=>el.decode());
