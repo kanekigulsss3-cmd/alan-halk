@@ -152,3 +152,26 @@ for(const [locale,correct,wrong,saved,summary,review] of [
 }
 assert.ok(run('state.xp>=75'));
 console.log('PASS: 1501 stable entries, Tulpar search and note in 3 locales, 1501 draft glosses, 264 forward/reverse answers, mistakes and next lesson, backup and daily rotation');
+
+// Editorial round 7: require the review ledger to match the actual live glosses.
+const ledger=fs.readFileSync(path.join(__dirname,'../review/international-gloss-review.tsv'),'utf8').trimEnd().split('\n').slice(1).map(l=>l.split('\t'));
+assert.equal(ledger.length,1501);
+const live=JSON.parse(run('JSON.stringify(data.map((w,i)=>[i,w[0],w[1],...INTERNATIONAL_GLOSSES.get(i)]))'));
+for(const [i,row] of ledger.entries()){
+ assert.equal(Number(row[0]),i);
+ assert.deepEqual(row.slice(1,5),live[i].slice(1), 'review ledger differs at ID '+i);
+}
+assert.equal(run('lessonLocaleRows.length'),166);
+assert.equal(run('grammarLocaleRows.length'),11);
+assert.equal(run('grammarQuestionRows.length'),33);
+assert.ok(run('lessonLocaleRows.every(r=>r.length===4&&r.every(v=>v.trim()))'));
+assert.ok(run('grammarLocaleRows.every(r=>r.length===6&&r.every(v=>v.trim()))'));
+assert.ok(run('grammarQuestionRows.every(r=>r.length===4&&r.every(v=>v.trim()))'));
+for(const [locale,query,id] of [['tr','mesaj',1006],['en','him',600],['tr','çevirmen',148],['en','be lying',1278]]){
+ run('setUILanguage('+JSON.stringify(locale)+');dictionaryQuery='+JSON.stringify(query)+';dictionaryFilter="Все";dictionaryGlossFilter31="all"');
+ assert.ok(run('dictionaryRows().some(r=>r.i==='+id+')'),query);
+}
+run('setUILanguage("en")');assert.match(run('interfaceSettings()'),/dictionary glosses are available in English/);
+assert.match(run('interfaceSettings()'),/independent language review/);
+run('setUILanguage("tr")');assert.match(run('interfaceSettings()'),/sözlük anlamları Türkçe sunulur/);
+console.log('PASS: bilingual ledger matches all 1501 source IDs, 166 lesson rows, 11 grammar modules and 33 questions; revised searches and accurate language coverage');
