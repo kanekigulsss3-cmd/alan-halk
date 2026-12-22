@@ -65,12 +65,12 @@ public final class MainActivity extends Activity {
   private final class BackupBridge {
     @JavascriptInterface public void saveJson(String filename,String json) {
       if(filename==null || json==null || !filename.matches("alan-halk-[a-zA-Z0-9_-]+\\.json") || json.length()>8000000)return;
-      runOnUiThread(()->{
+      runOnUiThread(new Runnable(){ @Override public void run(){
         if(pendingBackup!=null)return;
         pendingBackup=json;
         Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.setType("application/json");i.addCategory(Intent.CATEGORY_OPENABLE);i.putExtra(Intent.EXTRA_TITLE,filename);
         try{startActivityForResult(i,SAVE);}catch(ActivityNotFoundException e){pendingBackup=null;Toast.makeText(MainActivity.this,"Не удалось открыть сохранение",Toast.LENGTH_SHORT).show();}
-      });
+      }});
     }
   }
   @Override protected void onActivityResult(int request,int result,Intent data){
