@@ -1,0 +1,23 @@
+name: Android offline TEST
+on:
+  push:
+    branches: [testing/v3.1-android-apk-20261222]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Node regression tests
+        run: node tests/run-p0.cjs
+      - name: Build and verify signed APK
+        run: bash android-test/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Alan-halk-3.1-TEST
+          path: .apk-out/Alan-halk-3.1-TEST.apk
+          retention-days: 3
+          include-hidden-files: true
+          if-no-files-found: error
