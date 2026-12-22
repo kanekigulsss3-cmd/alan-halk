@@ -292,3 +292,43 @@ html[lang=tr] .navlink,html[lang=en] .navlink{white-space:normal}
 .local-lexicon-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;margin-top:8px;font-size:.94rem}
 
 .local-lexicon-panel [hidden]{display:none!important}
+
+/* Android screenshot review: readable rows, 44px targets, independent horizontal actions. */
+@media(max-width:780px){
+ #results .dictrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:8px 12px;padding:12px 0}
+ #results .dictrow>.dict-actions{grid-column:1/-1;display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:flex-end;gap:8px}
+ #results .dict-actions>button{flex:0 0 44px;min-width:44px;min-height:44px;width:44px;padding:4px;line-height:1}
+ #results .dictrow>span{min-width:0;overflow-wrap:anywhere}
+ .translation-result .translation-pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;align-items:start;gap:8px}
+ .translation-result .favorite{min-height:44px;min-width:44px;padding:4px}
+ .bottom .navlink{flex:1 1 0;min-width:0;padding:5px 2px;white-space:normal;word-break:normal;overflow-wrap:normal;line-height:1.2}
+ .bottom .navicon{font-size:20px;line-height:1.15}
+ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+ .history-article,.heritage-grid .card,.hero-profile{padding:14px}
+ .history-article h3,.hero-profile h3,.heritage-grid h3{margin:8px 0}
+ .history-article p,.hero-profile p,.heritage-grid p{margin:8px 0;line-height:1.6}
+ .history-source{margin-top:12px;padding-top:9px}
+ .history-source .actionline{gap:8px;margin-top:8px}
+ .hero-card-links{padding-top:8px;gap:7px}
+}
+.translator-direction{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center;margin-bottom:12px}
+.translator-direction label,.translator-direction .direction-full{grid-column:1/-1;margin:0}
+.translator-direction #dir{min-width:0;width:100%;margin:0;padding:8px}
+.translator-direction button{min-width:0;min-height:48px;white-space:normal;line-height:1.25;margin:0}
+.direction-full{overflow-wrap:normal;word-break:normal}
+.history-section-label{font-size:1.15rem;line-height:1.3;margin:18px 0 4px;color:var(--gold)}
+.history-overview-figure,.felt-figure{margin:12px 0 18px}
+.history-overview-figure h3,.felt-figure h3{margin:0 0 10px}
+.history-overview-figure ol{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
+.history-overview-figure li{display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,1.75fr);gap:10px;padding:6px 10px;border-left:2px solid var(--gold);background:var(--panel2);border-radius:0 8px 8px 0}
+.history-overview-figure li strong{color:var(--gold);line-height:1.35}
+.heritage-extra{border-left:2px solid var(--gold);padding-left:12px;margin:12px 0}
+.felt-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.felt-types>div{min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px;background:var(--panel2)}
+.felt-types strong{display:block;color:var(--gold);overflow-wrap:anywhere;margin-top:8px}
+.felt-types p{font-size:.84rem;margin:5px 0;line-height:1.4}
+.felt-sample{height:56px;display:flex;align-items:center;justify-content:center;gap:5px;background:#56443b;border:2px solid #d6b17b;border-radius:4px;overflow:hidden}
+.felt-sample i{width:16px;height:16px;background:#d7b16d;transform:rotate(45deg);display:block}
+.felt-sample-1{background:#2b4551}.felt-sample-1 i{width:20px;height:22px;border-radius:50% 0;background:#bd725f;transform:rotate(0deg)}
+.felt-sample-2{background:#685443;align-items:stretch;padding:7px 8px;gap:6px}.felt-sample-2 i{width:12px;height:auto;transform:none;background:#d8aa6d}
+@media(max-width:480px){.felt-types{grid-template-columns:1fr}.felt-types>div{display:grid;grid-template-columns:70px minmax(0,1fr);gap:4px 10px;align-items:start}.felt-sample{grid-row:span 2}.felt-types strong,.felt-types p{margin:0}}

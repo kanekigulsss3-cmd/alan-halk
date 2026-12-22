@@ -14,7 +14,7 @@ run('startDaily()');assert.equal(run('quiz.questions.length'),5);
 run("while(quiz.pos<quiz.questions.length){let q=quiz.questions[quiz.pos];if(q.typed){$('answer').value=q.correct;checkTyped()}else checkQuiz(q.choices.indexOf(q.correct));nextQuiz()}");
 assert.ok(run('state.dailyDays.includes(dayKey())&&state.completed.includes(0)&&state.xp===85&&state.games===0'));
 run('completeQuiz();startDaily()');assert.equal(run('state.xp'),85);assert.equal(run('state.dailyDays.length'),1);assert.match(get('view').innerHTML,/Задание выполнено/);
-({run,get}=setup());assert.ok(run('state.dailyDays.includes(dayKey())&&state.xp===85'));run("location.hash='#progress';render()");assert.match(get('view').innerHTML,/Дней практики/);assert.match(get('view').innerHTML,/Достижения/);
+({run,get}=setup());assert.ok(run('state.dailyDays.includes(dayKey())&&state.xp===85'));run("location.hash='#progress';render()");assert.match(get('view').innerHTML,/Дней ежедневных заданий/);assert.match(get('view').innerHTML,/Достижения/);
 run("let oldBackup=parseProgressBackup(JSON.stringify({xp:13,completed:[1]}));let newBackup=parseProgressBackup(JSON.stringify({xp:100,completed:[2],dailyDays:['2026-12-01','2026-12-01','bad']}));let mergedOld=mergeProgressBackup(oldBackup),mergedNew=mergeProgressBackup(newBackup)");
 assert.ok(run('mergedOld.dailyDays.includes(dayKey())&&mergedNew.dailyDays.includes(dayKey())&&mergedNew.dailyDays.includes("2026-12-01")&&mergedNew.completed.includes(2)'));
 console.log('PASS: v1.2 daily word, deterministic new daily set, favorite, daily completion, XP once, reload, legacy and new backup merge, achievements');
